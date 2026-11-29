@@ -1,12 +1,12 @@
 ---
-id: RPT-012
+id: RPT-013
 title: First layer taller than the start G-code purge Z is rejected as variable layer height
 type: bug
 severity: medium
 status: triaged
 created: 2026-11-26
 triaged: 2026-11-26
-task-id: TSK-019
+task-id: TSK-020
 ---
 
 ## Summary

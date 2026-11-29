@@ -1,11 +1,11 @@
 ---
-id: TSK-019
+id: TSK-020
 title: Fix: First layer taller than the start G-code purge Z is rejected as variable layer height
 status: pending
 priority: P3
 tags: []
 created: 2026-11-26
-source: report/RPT-012
+source: report/RPT-013
 depends-on: []
 ---
 
@@ -13,7 +13,7 @@ depends-on: []
 
 ## Description
 
-Source: RPT-012. Stock PrusaSlicer start G-code purges at a hardcoded Z 0.2 (MK3S template `G1 Z0.2 F720`). Motion analysis makes the purge layer 0, so a first object layer above 0.2 mm becomes layer 1 with height `first_layer_height - 0.2`, which the uniform-height check in `packages/core/src/validation.ts:57` rejects, and the extra layer makes the marker count disagree (`validation.ts:97-104`). A first layer at or below the purge Z is unaffected.
+Source: RPT-013. Stock PrusaSlicer start G-code purges at a hardcoded Z 0.2 (MK3S template `G1 Z0.2 F720`). Motion analysis makes the purge layer 0, so a first object layer above 0.2 mm becomes layer 1 with height `first_layer_height - 0.2`, which the uniform-height check in `packages/core/src/validation.ts:57` rejects, and the extra layer makes the marker count disagree (`validation.ts:97-104`). A first layer at or below the purge Z is unaffected.
 
 Likely direction: treat the first layer as exempt from the uniform-height check even when a lower-Z start-G-code extrusion precedes it (for example, exempt every layer up to and including the first one at or above `first_layer_height`), and compare markers only against object layers. Keep motion as the source of layer boundaries (ADR-0003).
 
