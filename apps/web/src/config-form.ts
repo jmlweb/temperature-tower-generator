@@ -1,6 +1,8 @@
 import {
   COLD_EXTRUSION_MIN_TEMPERATURE,
   MATERIAL_PRESETS,
+  MAX_BLOCK_HEIGHT,
+  MIN_BLOCK_HEIGHT,
   Material,
   encodeTowerConfigName,
   findPreset,
@@ -25,8 +27,8 @@ export interface ConfigForm {
   onChange(listener: (config: TowerConfig) => void): void
 }
 
-const numberInput = (name: string, label: string, unit: string, step: string, min: string) => {
-  const input = el('input', { type: 'number', name, step, min, required: true, id: `config-${name}`, inputmode: 'decimal' })
+const numberInput = (name: string, label: string, unit: string, step: string, min: string, max?: string) => {
+  const input = el('input', { type: 'number', name, step, min, ...(max === undefined ? {} : { max }), required: true, id: `config-${name}`, inputmode: 'decimal' })
   const wrapper = el('label', { class: 'field', for: `config-${name}` }, el('span', {}, label), el('span', { class: 'control' }, input, el('span', { class: 'unit' }, unit)))
   return { input, wrapper }
 }
@@ -38,7 +40,7 @@ export const createConfigForm = (initial: TowerConfig): ConfigForm => {
   const start = numberInput('startTemperature', 'Bottom tier', '°C', '1', '100')
   const end = numberInput('endTemperature', 'Top tier', '°C', '1', '100')
   const step = numberInput('step', 'Step', '°C', '1', '1')
-  const blockHeight = numberInput('blockHeight', 'Block height', 'mm', '0.5', '6')
+  const blockHeight = numberInput('blockHeight', 'Block height', 'mm', '0.5', String(MIN_BLOCK_HEIGHT), String(MAX_BLOCK_HEIGHT))
   const baseHeight = numberInput('baseHeight', 'Base height', 'mm', '0.1', '1')
   const wait = el('input', { type: 'checkbox', name: 'waitForTemperature', id: 'config-wait' })
   const preview = el('div', { class: 'preview', 'aria-live': 'polite' })
