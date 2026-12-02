@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 2 |
+| Pending | 3 |
 | Active | 0 |
 | Blocked | 2 |
 | Complete | 15 |
@@ -21,6 +21,7 @@
 | TSK-007 | Public launch with counter and physical print gate | P3 | release, community | 2026-10-18 |
 | TSK-019 | Fix: Tier labels are cut by the keyhole and unreadable at block heights above 12 mm | P3 | geometry, tower | 2026-11-29 |
 | TSK-020 | Fix: First layer taller than the start G-code purge Z is rejected as variable layer height | P3 |  | 2026-11-26 |
+| TSK-021 | Fix: Filename codec round-trip property test fails intermittently on thousandths heights validation rejects | P3 |  | 2026-12-02 |
 
 ## Recently Completed
 
