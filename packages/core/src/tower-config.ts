@@ -36,6 +36,13 @@ export interface MaterialPreset {
 }
 
 export const MIN_BLOCK_HEIGHT = 6
+/**
+ * The tier features scale with the block height while the bar stays 45 mm
+ * long, so the overhang and the keyhole close in on the label from both
+ * sides. Above 20 mm the label no longer fits between them at the 10 mm
+ * label size (TSK-019).
+ */
+export const MAX_BLOCK_HEIGHT = 20
 export const MIN_BASE_HEIGHT = 1
 export const MAX_TIERS = 20
 export const Z_EPSILON = 0.001
@@ -296,6 +303,7 @@ export const validateTowerConfig = (config: TowerConfig): readonly string[] => {
   }
   if (config.startTemperature === config.endTemperature) problems.push('start and end temperature must differ')
   if (!isFinite(config.blockHeight) || config.blockHeight < MIN_BLOCK_HEIGHT) problems.push(`block height must be at least ${MIN_BLOCK_HEIGHT} mm`)
+  if (config.blockHeight > MAX_BLOCK_HEIGHT) problems.push(`block height must be at most ${MAX_BLOCK_HEIGHT} mm`)
   if (!isFinite(config.baseHeight) || config.baseHeight < MIN_BASE_HEIGHT) problems.push(`base height must be at least ${MIN_BASE_HEIGHT} mm`)
   problems.push(...nameEncodingProblems('block height', config.blockHeight), ...nameEncodingProblems('base height', config.baseHeight))
   if (problems.length === 0) problems.push(...stepProblems(config))

@@ -101,20 +101,59 @@ type Point = readonly [number, number]
 
 const verticalScale = (blockHeight: number): number => blockHeight / D.referenceBlockHeight
 
-const labelLayout = (config: TowerConfig, tier: number): TowerLabel => {
+/** Gap kept between the engraved label and the overhang or keyhole cut beside it. */
+const LABEL_CLEARANCE = 0.5
+
+/** X of the overhang underside at height `z` above the tier floor; the profile runs from the bottom up. */
+const overhangUndersideX = (z: number, s: number): number => {
+  const profile = D.overhangProfile.map(([x, pz]): Point => [x * s, pz * s])
+  for (let i = 1; i < profile.length; i += 1) {
+    const [x0, z0] = profile[i - 1]!
+    const [x1, z1] = profile[i]!
+    if (z <= z1) return x0 + ((x1 - x0) * (z - z0)) / (z1 - z0)
+  }
+  return 0
+}
+
+/** Leftmost x the keyhole (round hole and the slot below it) cuts between heights `zLow` and `zHigh` above the tier floor. */
+const keyholeLeftX = (zLow: number, zHigh: number, s: number): number => {
+  const holeZ = D.holeZ * s
+  const radius = D.holeRadius * s
+  const nearestZ = Math.min(Math.max(holeZ, zLow), zHigh)
+  const offset = Math.abs(holeZ - nearestZ)
+  const holeLeft = offset < radius ? D.holeX - Math.sqrt(radius * radius - offset * offset) : Infinity
+  const slotOverlaps = zLow < holeZ && zHigh > D.slotFloor * s
+  const slotLeft = slotOverlaps ? D.holeX - (D.slotWidth * s) / 2 : Infinity
+  return Math.min(holeLeft, slotLeft)
+}
+
+/**
+ * Places the tier label on the front face, below the window. The label grows
+ * with the block height, but the overhang and the keyhole grow toward it from
+ * both sides while the bar keeps its length (TSK-019). It stays at `labelX`
+ * while it fits, moves left to clear the keyhole, and shrinks only when the
+ * gap between the overhang and the keyhole is narrower than the label.
+ */
+export const labelLayout = (config: TowerConfig, tier: number): TowerLabel => {
   const temperature = tierTemperature(config, tier)
   const text = String(temperature)
+  const columns = textColumns(text)
   const s = verticalScale(config.blockHeight)
-  const cell = (D.labelHeight * s) / GLYPH_ROWS
+  const bottom = D.labelBottom * s
+  const scaledTop = (D.labelBottom + D.labelHeight) * s
+  const minX = overhangUndersideX(bottom, s) + LABEL_CLEARANCE
+  const maxX = keyholeLeftX(bottom, scaledTop, s) - LABEL_CLEARANCE
+  const cell = Math.min((D.labelHeight * s) / GLYPH_ROWS, (maxX - minX) / columns)
+  const x = Math.max(minX, Math.min(D.labelX, maxX - columns * cell))
   const z0 = tierBoundaryZ(config, tier)
   return {
     tier,
     temperature,
     text,
-    x: D.labelX,
-    zTop: z0 + (D.labelBottom + D.labelHeight) * s,
+    x,
+    zTop: z0 + bottom + GLYPH_ROWS * cell,
     cell,
-    columns: textColumns(text),
+    columns,
     rows: GLYPH_ROWS,
     faceY: D.labelDepth,
   }

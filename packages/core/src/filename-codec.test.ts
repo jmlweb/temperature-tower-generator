@@ -1,15 +1,22 @@
 import { fc, test } from '@fast-check/vitest'
 import { describe, expect, it } from 'vitest'
 import { decodeTowerConfigName, encodeTowerConfigName } from './filename-codec.ts'
-import { LARGEST_NAME_NUMBER_EXCLUDED, Material, MIN_BASE_HEIGHT, MIN_BLOCK_HEIGHT, NAME_DECIMALS, roundToNameDecimals, validateTowerConfig, type TowerConfig } from './tower-config.ts'
+import { LARGEST_NAME_NUMBER_EXCLUDED, Material, MAX_BLOCK_HEIGHT, MIN_BASE_HEIGHT, MIN_BLOCK_HEIGHT, NAME_DECIMALS, roundToNameDecimals, validateTowerConfig, type TowerConfig } from './tower-config.ts'
 
 const NAME_DECIMAL_SCALE = 10 ** NAME_DECIMALS
 
-/** Every height validation accepts: thousandths up to the safe-integer limit, plus any coarser double below 1e21. */
-const acceptedHeightArbitrary = (min: number): fc.Arbitrary<number> =>
+const hasNameDecimals = (n: number): boolean => roundToNameDecimals(n) === n
+
+/**
+ * Every height validation accepts: thousandths up to `max` (the safe-integer
+ * limit when uncapped), plus any coarser double below it. Large thousandths
+ * such as 4427424664985.563 are not exact doubles, so both branches keep only
+ * values that survive the 3-decimal rounding.
+ */
+const acceptedHeightArbitrary = (min: number, max?: number): fc.Arbitrary<number> =>
   fc.oneof(
-    fc.integer({ min: min * NAME_DECIMAL_SCALE, max: Number.MAX_SAFE_INTEGER }).map((n) => n / NAME_DECIMAL_SCALE),
-    fc.double({ min, max: LARGEST_NAME_NUMBER_EXCLUDED, maxExcluded: true, noNaN: true }).filter((n) => roundToNameDecimals(n) === n),
+    fc.integer({ min: min * NAME_DECIMAL_SCALE, max: max === undefined ? Number.MAX_SAFE_INTEGER : max * NAME_DECIMAL_SCALE }).map((n) => n / NAME_DECIMAL_SCALE).filter(hasNameDecimals),
+    fc.double({ min, max: max ?? LARGEST_NAME_NUMBER_EXCLUDED, maxExcluded: max === undefined, noNaN: true }).filter(hasNameDecimals),
   )
 
 const validBase: TowerConfig = {
@@ -28,7 +35,7 @@ const towerConfigArbitrary = (): fc.Arbitrary<TowerConfig> =>
     startTemperature: fc.integer({ min: 150, max: 320 }),
     endTemperature: fc.integer({ min: 150, max: 320 }),
     step: fc.integer({ min: 1, max: 20 }),
-    blockHeight: acceptedHeightArbitrary(MIN_BLOCK_HEIGHT),
+    blockHeight: acceptedHeightArbitrary(MIN_BLOCK_HEIGHT, MAX_BLOCK_HEIGHT),
     baseHeight: acceptedHeightArbitrary(MIN_BASE_HEIGHT),
     waitForTemperature: fc.boolean(),
   })
@@ -77,8 +84,13 @@ describe('filename codec', () => {
   })
 
   it('round-trips the boundary heights validation accepts', () => {
-    for (const blockHeight of [MIN_BLOCK_HEIGHT, 10.001, 6.999, 2 ** 53 / NAME_DECIMAL_SCALE, 1e18]) {
+    for (const blockHeight of [MIN_BLOCK_HEIGHT, 10.001, 6.999, 19.999, MAX_BLOCK_HEIGHT]) {
       const config = { ...validBase, blockHeight, baseHeight: 1.234 }
+      expect(validateTowerConfig(config)).toEqual([])
+      expect(decodeTowerConfigName(`${encodeTowerConfigName(config)}.stl`)).toEqual(config)
+    }
+    for (const baseHeight of [MIN_BASE_HEIGHT, 2 ** 53 / NAME_DECIMAL_SCALE, 1e18]) {
+      const config = { ...validBase, baseHeight }
       expect(validateTowerConfig(config)).toEqual([])
       expect(decodeTowerConfigName(`${encodeTowerConfigName(config)}.stl`)).toEqual(config)
     }

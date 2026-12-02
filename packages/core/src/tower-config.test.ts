@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MATERIAL_PRESETS, Material, temperaturesOutsidePreset, tierBoundaryZ, tierCount, tierStartZ, tierTemperatures, towerHeight, validateTowerConfig, type TowerConfig } from './tower-config.ts'
+import { MATERIAL_PRESETS, MAX_BLOCK_HEIGHT, Material, temperaturesOutsidePreset, tierBoundaryZ, tierCount, tierStartZ, tierTemperatures, towerHeight, validateTowerConfig, type TowerConfig } from './tower-config.ts'
 
 const pla: TowerConfig = {
   material: Material.PLA,
@@ -54,6 +54,12 @@ describe('tower config', () => {
     expect(validateTowerConfig({ ...pla, blockHeight: 10.0004 })).toEqual(['block height must have at most 3 decimals'])
     expect(validateTowerConfig({ ...pla, baseHeight: 1.2345 })).toEqual(['base height must have at most 3 decimals'])
     expect(validateTowerConfig({ ...pla, blockHeight: 1e21 })).toContain('block height must be below 1e+21 mm')
+  })
+
+  it('rejects block heights whose tier label would not fit between the overhang and the keyhole (TSK-019)', () => {
+    expect(validateTowerConfig({ ...pla, blockHeight: MAX_BLOCK_HEIGHT })).toEqual([])
+    expect(validateTowerConfig({ ...pla, blockHeight: 20.001 })).toEqual(['block height must be at most 20 mm'])
+    expect(validateTowerConfig({ ...pla, blockHeight: 30 })).toEqual(['block height must be at most 20 mm'])
   })
 
   it('rejects a step that leaves one tier or misses the top tier (ADR-0013)', () => {
