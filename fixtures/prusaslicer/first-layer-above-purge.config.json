@@ -1,0 +1,13 @@
+{
+  "config": {
+    "material": "PLA",
+    "startTemperature": 230,
+    "endTemperature": 220,
+    "step": 5,
+    "blockHeight": 6,
+    "baseHeight": 1.5,
+    "waitForTemperature": false
+  },
+  "expect": {},
+  "notes": "Synthetic fixture written by scripts/slice-fixtures.ts: stock MK3S intro line at Z 0.2, then a 0.3 mm first layer and 0.2 mm layers. The purge is a motion layer of its own below the first object layer; validation exempts it and the first layer from the uniform-height check and compares markers against object layers only (ADR-0015). Tier 0 still goes before the purge (ADR-0009)."
+}

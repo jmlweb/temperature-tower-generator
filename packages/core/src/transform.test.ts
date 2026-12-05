@@ -60,6 +60,15 @@ describe('transform', () => {
     expect(outputLines[tier0 + 1]).toBe('G1 X10 Y10 E1 ; layer at 0.2')
   })
 
+  it('starts tier 0 before a purge below a taller first layer, not before the first object layer (TSK-020, ADR-0009)', () => {
+    const purge = ['G1 Z0.2 F720', 'G1 Y-3 F1000', 'G92 E0', 'G1 X60 E9 F1000 ; intro line', 'G1 X100 E12.5 F1000', 'G92 E0']
+    const layers = ['G1 Z0.3', 'G1 X10 Y10 E1 ; layer at 0.3', 'G1 Z0.5', 'G1 X20 Y10 E1 ; layer at 0.5']
+    const result = run(['G90', 'M83', ...purge, ...layers].join('\n'))
+    const outputLines = result.text.split('\n')
+    const tier0 = outputLines.indexOf(`M109 R230 ${MARKER} tier 0`)
+    expect(outputLines[tier0 + 1]).toBe('G1 X60 E9 F1000 ; intro line')
+  })
+
   it('uses M109 for tiers 1 and up when the config waits for temperature', () => {
     const result = run(towerGcode(19), { ...config, waitForTemperature: true })
     expect(result.changes.filter((c) => c.kind === 'insert').map((c) => c.text.split(' ')[0])).toEqual(['M109', 'M109', 'M109'])

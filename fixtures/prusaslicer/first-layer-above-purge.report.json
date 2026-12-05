@@ -1,0 +1,94 @@
+{
+  "toolVersion": "0.1.0",
+  "fileName": "first-layer-above-purge.gcode",
+  "slicer": {
+    "name": "PrusaSlicer",
+    "version": "2.8.1"
+  },
+  "input": {
+    "format": "text",
+    "binary": null
+  },
+  "profileTemperature": {
+    "value": 215,
+    "source": "slicer-config"
+  },
+  "config": {
+    "material": "PLA",
+    "startTemperature": 230,
+    "endTemperature": 220,
+    "step": 5,
+    "blockHeight": 6,
+    "baseHeight": 1.5,
+    "waitForTemperature": false
+  },
+  "configName": "temptower_v1_PLA_230to220_step5_h6_b1.5_m104",
+  "layers": {
+    "count": 98,
+    "typicalHeight": 0.2,
+    "maxZ": 19.5,
+    "expectedHeight": 19.5
+  },
+  "errors": [],
+  "warnings": [],
+  "tiers": [
+    {
+      "tier": 0,
+      "temperature": 230,
+      "startZ": 0,
+      "layerIndex": 0,
+      "layerZ": 0.2,
+      "lineIndex": 11
+    },
+    {
+      "tier": 1,
+      "temperature": 225,
+      "startZ": 7.5,
+      "layerIndex": 38,
+      "layerZ": 7.7,
+      "lineIndex": 314
+    },
+    {
+      "tier": 2,
+      "temperature": 220,
+      "startZ": 13.5,
+      "layerIndex": 68,
+      "layerZ": 13.7,
+      "lineIndex": 554
+    }
+  ],
+  "inserted": [
+    {
+      "lineNumber": 12,
+      "text": "M109 R230 ; [temptower] tier 0"
+    },
+    {
+      "lineNumber": 315,
+      "text": "M104 S225 ; [temptower] tier 1"
+    },
+    {
+      "lineNumber": 555,
+      "text": "M104 S220 ; [temptower] tier 2"
+    }
+  ],
+  "neutralized": [],
+  "chart": [
+    {
+      "z": 0,
+      "temperature": 230
+    },
+    {
+      "z": 7.5,
+      "temperature": 225
+    },
+    {
+      "z": 13.5,
+      "temperature": 220
+    },
+    {
+      "z": 19.5,
+      "temperature": 220
+    }
+  ],
+  "canDownload": true
+}

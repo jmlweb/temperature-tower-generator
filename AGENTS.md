@@ -34,6 +34,7 @@ Slicer-Agnostic Temperature Tower Generator is a free, 100% client-side browser 
 - The temperature dialect comes from the slicer config's `gcode_flavor`: `klipper` selects `M109 S`, any other value or none keeps `M109 R` (ADR-0012).
 - Only `M104`/`M109` lines (including `T`-indexed variants) after the tier 0 command are neutralized, except turn-offs (`S0`). The start G-code before it is kept. A fixture covers both cases (ADR-0002, ADR-0009).
 - Layer boundaries come from motion state; slicer markers never override them and a disagreement emits a warning (ADR-0003).
+- The layer-height and marker checks start at the first object layer, the motion layer at the first marker's Z (or `first_layer_height`); start G-code purge layers below or above it are exempt (ADR-0015).
 - Every supported G-code feature (Z-hop, relative E, `G92 E0`, arcs) has at least one fixture with a golden output (ADR-0003, ADR-0008).
 - The slicer reader registry in `packages/core` holds only the PrusaSlicer reader until Phase 2 starts. Phase 2 starts after the first external failing-G-code report is triaged (ADR-0003).
 - Every validation check is in the `error` or `warning` list of ADR-0004 (with the binary line replaced by `binary-gcode-unreadable`, ADR-0007, and the arc line removed, ADR-0008, and `first-layer-above-tier-0` added by ADR-0009 and removed by ADR-0010, and `temperature-above-printer-limit` added, ADR-0011, and `temperature-below-cold-extrusion-limit` added, ADR-0014), and has a fixture that triggers it. An `error` fixture produces no output file (ADR-0004).
