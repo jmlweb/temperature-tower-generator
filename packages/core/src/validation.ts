@@ -1,4 +1,4 @@
-import type { MotionAnalysis } from './motion.ts'
+import type { Layer, MotionAnalysis } from './motion.ts'
 import { typicalLayerHeight } from './motion.ts'
 import type { SlicerInfo } from './slicers/types.ts'
 import { COLD_EXTRUSION_MIN_TEMPERATURE, findPreset, PRUSA_MAX_NOZZLE_TEMPERATURE, temperaturesAbovePrinterLimit, temperaturesBelowColdExtrusionLimit, temperaturesOutsidePreset, towerHeight, Z_EPSILON, type TowerConfig } from './tower-config.ts'
@@ -42,6 +42,19 @@ const warning = (code: ValidationCode, message: string): ValidationIssue => ({ s
 
 const formatZ = (z: number): string => z.toFixed(2)
 
+/**
+ * Index of the first object layer. Start G-code can extrude a purge line at its own Z (a literal
+ * Z 0.2 on stock Prusa profiles), which motion makes a layer of its own when the first layer is at
+ * another Z. The first slicer marker, or else `first_layer_height`, names the first object layer;
+ * motion still decides every boundary (ADR-0003, ADR-0015). Without either, layer 0 is the first.
+ */
+const firstObjectLayerIndex = (layers: readonly Layer[], slicer: SlicerInfo): number => {
+  const firstLayerZ = slicer.layerMarkers[0]?.z ?? slicer.firstLayerHeight
+  if (firstLayerZ === null) return 0
+  const index = layers.findIndex((layer) => Math.abs(layer.z - firstLayerZ) <= Z_EPSILON)
+  return Math.max(index, 0)
+}
+
 export const validateGcode = ({ motion, slicer, config, binaryError }: ValidationInput): readonly ValidationIssue[] => {
   if (binaryError !== null) {
     return [error(ValidationCode.BINARY_GCODE_UNREADABLE, `Binary G-code could not be decoded: ${binaryError}. Re-export the file from PrusaSlicer, or export plain G-code.`)]
@@ -54,7 +67,8 @@ export const validateGcode = ({ motion, slicer, config, binaryError }: Validatio
     return issues
   }
 
-  const heights = layers.slice(1).filter((layer) => !layer.descending).map((layer) => layer.height)
+  const firstObjectIndex = firstObjectLayerIndex(layers, slicer)
+  const heights = layers.slice(firstObjectIndex + 1).filter((layer) => !layer.descending).map((layer) => layer.height)
   const typical = typicalLayerHeight(layers)
   const uneven = heights.filter((height) => Math.abs(height - typical) > LAYER_HEIGHT_TOLERANCE)
   if (uneven.length > 0) {
@@ -96,7 +110,7 @@ export const validateGcode = ({ motion, slicer, config, binaryError }: Validatio
 
   if (slicer.layerMarkers.length > 0) {
     const markerZs = slicer.layerMarkers.map((marker) => marker.z)
-    const layerZs = layers.map((layer) => layer.z)
+    const layerZs = layers.slice(firstObjectIndex).map((layer) => layer.z)
     const sameCount = markerZs.length === layerZs.length
     const sameZs = sameCount && markerZs.every((z, i) => Math.abs(z - layerZs[i]!) <= Z_EPSILON)
     if (!sameZs) {
