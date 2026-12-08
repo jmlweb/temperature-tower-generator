@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 2 |
+| Pending | 3 |
 | Active | 0 |
 | Blocked | 2 |
 | Complete | 17 |
@@ -20,6 +20,7 @@
 |----|-------|----------|------|---------|
 | TSK-007 | Public launch with counter and physical print gate | P3 | release, community | 2026-10-18 |
 | TSK-020 | Fix: First layer taller than the start G-code purge Z is rejected as variable layer height | P3 |  | 2026-11-26 |
+| TSK-022 | Fix: G28 with axis words resets Z in motion analysis | P4 |  | 2026-12-08 |
 
 ## Recently Completed
 
