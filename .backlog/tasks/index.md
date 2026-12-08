@@ -7,7 +7,7 @@
 | Pending | 2 |
 | Active | 0 |
 | Blocked | 2 |
-| Complete | 17 |
+| Complete | 18 |
 
 ## Active Tasks
 
@@ -19,12 +19,13 @@
 | ID | Title | Priority | Tags | Created |
 |----|-------|----------|------|---------|
 | TSK-007 | Public launch with counter and physical print gate | P3 | release, community | 2026-10-18 |
-| TSK-021 | Fix: Filename codec round-trip property test fails intermittently on thousandths heights validation rejects | P3 |  | 2026-12-02 |
+| TSK-022 | Fix: G28 with axis words resets Z in motion analysis | P4 |  | 2026-12-08 |
 
 ## Recently Completed
 
 | ID | Title | Completed |
 |----|-------|-----------|
+| TSK-021 | Fix: Filename codec round-trip property test fails intermittently on thousandths heights validation rejects | 2026-12-08 |
 | TSK-020 | Fix: First layer taller than the start G-code purge Z is rejected as variable layer height | 2026-12-05 |
 | TSK-019 | Fix: Tier labels are cut by the keyhole and unreadable at block heights above 12 mm | 2026-12-02 |
 | TSK-018 | Fix: Multi-tool output neutralizes the inactive tool's heat command, so it prints cold while the warning says only the active tool changes | 2026-11-23 |

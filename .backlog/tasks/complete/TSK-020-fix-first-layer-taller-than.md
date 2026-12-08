@@ -31,7 +31,7 @@ Likely direction: treat the first layer as exempt from the uniform-height check 
 
 ## Learnings
 
-- LRN-010: Start G-code purge Z is literal, so the purge can be its own motion layer
+- LRN-011: Start G-code purge Z is literal, so the purge can be its own motion layer
 ## Progress Log
 
 - [2026-11-26] Created

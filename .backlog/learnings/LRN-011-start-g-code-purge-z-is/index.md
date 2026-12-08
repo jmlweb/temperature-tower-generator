@@ -1,5 +1,5 @@
 ---
-id: LRN-010
+id: LRN-011
 title: Start G-code purge Z is literal, so the purge can be its own motion layer
 status: active
 tags: [validation, gcode, fixtures, prusaslicer]
