@@ -19,10 +19,10 @@ The STL-name round-trip property test (`packages/core/src/filename-codec.test.ts
 
 ## Acceptance Criteria
 
-- [x] acceptedHeightArbitrary in packages/core/src/filename-codec.test.ts draws only heights for which roundToNameDecimals(h) === h, in both branches
-- [x] A regression case runs the round-trip test with seed -1125203290 (or asserts the counterexample height 4399942016342.605 is rejected by validateTowerConfig) and passes
-- [x] pnpm test passes 20 consecutive runs locally
-- [x] LRN-006 no longer recommends unfiltered thousandths integers / 1000 as the accepted set
+- [x] acceptedHeightArbitrary in packages/core/src/filename-codec.test.ts draws only heights for which roundToNameDecimals(h) === h, in both branches — evidence: both branches end in .filter(hasNameDecimals); without the integer-branch filter, filename-codec.test.ts failed 2/15 runs (2026-12-08)
+- [x] A regression case runs the round-trip test with seed -1125203290 (or asserts the counterexample height 4399942016342.605 is rejected by validateTowerConfig) and passes — evidence: pnpm vitest run packages/core/src/filename-codec.test.ts → RPT-014 seed test and counterexample rejection test pass (2026-12-08)
+- [x] pnpm test passes 20 consecutive runs locally — evidence: pnpm test ×20 → 20/20 passed (2026-12-08)
+- [x] LRN-006 no longer recommends unfiltered thousandths integers / 1000 as the accepted set — evidence: LRN-006 says to filter every branch by roundToNameDecimals(h) === h (2026-12-08)
 
 ## Notes
 
@@ -38,3 +38,4 @@ The STL-name round-trip property test (`packages/core/src/filename-codec.test.ts
 - [2026-12-08] criterion 3 — evidence: for i in 1..20: pnpm test → 20/20 passed, 147 tests each (2026-12-08)
 - [2026-12-08] criterion 4 — evidence: LRN-006 now says to filter every branch by roundToNameDecimals(h) === h and documents the [2^42, 2^43) rejection range (2026-12-08)
 - [2026-12-08] Completed
+- [2026-12-08] Attached evidence to criteria 1-4 (2026-12-08)
