@@ -1,16 +1,16 @@
 # Slicer-Agnostic Temperature Tower Generator
 
-PrusaSlicer users who want the best nozzle temperature for a new filament have no built-in temperature tower. They hand-insert custom G-code, or paste formulas into their printer profile, and that fails silently. This browser tool generates a labelled tower STL, rewrites the G-code they sliced with their own profile, and shows every change before download, all without install or server. "Slicer-agnostic" describes the core design (ADR-0003); Phase 1 supports PrusaSlicer only.
+PrusaSlicer 2.x users who want the best nozzle temperature for a new filament have no built-in temperature tower. They hand-insert custom G-code, or paste formulas into their printer profile, and that fails silently. This browser tool generates a labelled tower STL, rewrites the G-code they sliced with their own profile, and shows every change before download, all without install or server. "Slicer-agnostic" describes the core design (ADR-0003); Phase 1 supports PrusaSlicer only and targets 2.x users, since PrusaSlicer 3.0 ships its own tower (ADR-0016).
 
 ## Problem
-PrusaSlicer has no temperature tower generator. OrcaSlicer and Bambu Studio ship one, and Cura has a plugin ([All3DP](https://all3dp.com/2/prusaslicer-temperature-tower/), [Prusa forum request](https://forum.prusa3d.com/forum/prusaslicer/prusa-slicer-should-include-filament-calibration-models-and-files)).
+PrusaSlicer 2.x has no temperature tower generator. PrusaSlicer 3.0 (in alpha as of 2026-12-08), OrcaSlicer and Bambu Studio ship one, and Cura has a plugin ([All3DP](https://all3dp.com/2/prusaslicer-temperature-tower/), [Prusa forum request](https://forum.prusa3d.com/forum/prusaslicer/prusa-slicer-should-include-filament-calibration-models-and-files)).
 
 Workaround: a fixed-range STL from Printables, plus custom G-code added per layer with the slider, or a `M104 S{… layer_z …}` formula pasted into Printer Settings (Expert mode). It costs 10–20 minutes per filament (unverified: user to confirm) and leaves a profile edit behind. It also fails silently: users report temperatures that never change ([Prusa forum](https://forum.prusa3d.com/forum/prusaslicer/temp-change-in-slicer/)) and tiers starting at the wrong layer.
 
 Why now: nothing changed; browser-side CSG only makes the no-install version cheaper to build.
 
 ## Users
-Hobbyist FDM owners who slice in PrusaSlicer and just opened a new spool or brand of filament. They want to find its best nozzle temperature without editing profiles or computing layer heights.
+Hobbyist FDM owners who slice in PrusaSlicer 2.x and just opened a new spool or brand of filament. They want to find its best nozzle temperature without editing profiles or computing layer heights.
 
 ## Success metric
 100 G-code processing events (one anonymous event per download of transformed G-code) or 50 GitHub stars by 2027-04-15, after a public launch by 2027-01-15.

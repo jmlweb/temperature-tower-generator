@@ -2,7 +2,9 @@
 
 **[Open the tool](https://jmlweb.github.io/temperature-tower-generator/)** · free, no install, no account
 
-PrusaSlicer has no built-in temperature tower. This browser tool generates a labelled tower STL, then rewrites the G-code you sliced with your own profile so each tier prints at its own temperature. It shows every change before you download.
+PrusaSlicer 2.x has no built-in temperature tower. This browser tool generates a labelled tower STL, then rewrites the G-code you sliced with your own profile so each tier prints at its own temperature. It shows every change before you download.
+
+On PrusaSlicer 3.0 or an Orca-based slicer (OrcaSlicer, Bambu Studio)? Your slicer already has a temperature tower in its Calibration menu.
 
 The steps:
 

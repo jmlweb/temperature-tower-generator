@@ -5,7 +5,7 @@
 **Goal:** community — 100 G-code processing events or 50 GitHub stars by 2027-04-15, after a public launch by 2027-01-15.
 
 ## Need
-Pain: PrusaSlicer has no built-in temperature tower; users change temperature per height by hand.
+Pain: PrusaSlicer 2.x has no built-in temperature tower (3.0 adds one, ADR-0016); users change temperature per height by hand.
 - Guides describe the PrusaSlicer route as manual custom G-code per height range, while OrcaSlicer has a calibration menu ([All3DP](https://all3dp.com/2/prusaslicer-temperature-tower/)).
 - Prusa forum users ask for built-in calibration prints ([request](https://forum.prusa3d.com/forum/prusaslicer/prusa-slicer-should-include-filament-calibration-models-and-files), [built-in calibration tools](https://forum.prusa3d.com/forum/prusaslicer/built-in-calibration-tools/)).
 - Users report temperatures that silently do not change and need a dedicated custom G-code per layer ([temp change in slicer](https://forum.prusa3d.com/forum/prusaslicer/temp-change-in-slicer/)); a Printables tower's changelog fixes float errors that started tiers at the wrong layer ([Printables 38895](https://www.printables.com/model/38895-temperature-tower-auto-g-code-insertion-to-set-tem)).
@@ -51,6 +51,7 @@ Why now: nothing changed. The need is years old; browser-side CSG (WASM) only ma
 |-------------|----------------|--------|
 | OrcaSlicer Calibration > Temperature | Built-in tower, custom start/end, fixed 5 °C step | [OrcaSlicer wiki](https://www.orcaslicer.com/wiki/calibration/Calibration) |
 | Bambu Studio Calibration > Temperature | Built-in tower | [Bambu wiki](https://wiki.bambulab.com/en/bambu-studio/Calibration) |
+| PrusaSlicer 3.0 Calibration > Temperature Tower | Built-in tower (bundled plugin): min, max, number of steps; `M104` per tier, no wait. In alpha as of 2026-12-08 | `temp_tower.lua` in the 3.0.0-alpha12 app (ADR-0016) |
 | Cura AutoTowersGenerator plugin | Preset towers (temperature, speed, flow); custom towers need OpenSCAD | [GitHub](https://github.com/kartchnb/AutoTowersPlugin) |
 | PrusaSlicer + Printables formula towers | Fixed STL plus `M104 S{… layer_z …}` pasted into printer settings | [Printables 38895](https://www.printables.com/model/38895-temperature-tower-auto-g-code-insertion-to-set-tem) |
 | OpenSCAD customizer tower | Parametric STL; prints G-code to paste into any slicer | [Printables 159286](https://printables.com/model/159286-parametric-simple-temp-tower-with-g-code-generator) |
@@ -61,7 +62,8 @@ No browser-based, no-install tool that rewrites the user's own G-code turned up 
 
 ## Gap
 For OrcaSlicer, Bambu Studio and Cura users: no gap — their slicer or a marketplace plugin already covers this. Phase 2 support for them goes ahead only if TSK-001 or post-launch reports show they want the verified change report.
-For PrusaSlicer users: a no-install tool that generates the tower with labels matching the tested temperatures, applies the temperatures to their own sliced G-code without editing the printer profile, and shows every change (temperature-vs-Z chart, inserted and neutralized commands) before download. The verifiable report is the differentiator; the formula workaround gives no such check.
+For PrusaSlicer 3.0 users: no gap once 3.0 is stable — it ships a built-in tower (ADR-0016).
+For PrusaSlicer 2.x users: a no-install tool that generates the tower with labels matching the tested temperatures, applies the temperatures to their own sliced G-code without editing the printer profile, and shows every change (temperature-vs-Z chart, inserted and neutralized commands) before download. The verifiable report is the differentiator; the formula workaround gives no such check.
 
 ## Viability
 Community: PrusaSlicer users gather on the Prusa forum (PrusaSlicer section), r/prusa3d and Printables. They find the project through a launch post there, and through a Printables model page that links the tool. The forum feature requests above are the threads to answer.
