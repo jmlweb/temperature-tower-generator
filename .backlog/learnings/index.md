@@ -11,3 +11,4 @@
 | LRN-007 | Multi-tool warning text is snapshotted in the fixture report, not the golden | validation, fixtures, testing | active | 2026-11-23 |
 | LRN-008 | Tier features scale with block height but the bar does not, so the label space closes near 23 mm | geometry, tower | active | 2026-12-02 |
 | LRN-009 | n / 1000 for large integers is not an exact 3-decimal double | testing, property, filename-codec | active | 2026-12-02 |
+| LRN-010 | Below 2^53, thousandths fail the 3-decimal round only between 2^42 and 2^43 | filename-codec, floating-point, property-testing | active | 2026-12-08 |

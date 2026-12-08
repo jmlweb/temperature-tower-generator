@@ -78,9 +78,20 @@ describe('filename codec', () => {
     expect(decodeTowerConfigName('temptower_v0_PLA_230to190.gcode')).toBeNull()
   })
 
-  test.prop([towerConfigArbitrary()])('round-trips losslessly', (config) => {
+  const roundTripsLosslessly = (config: TowerConfig): void => {
     expect(validateTowerConfig({ ...validBase, blockHeight: config.blockHeight, baseHeight: config.baseHeight })).toEqual([])
     expect(decodeTowerConfigName(`${encodeTowerConfigName(config)}.stl`)).toEqual(config)
+  }
+
+  test.prop([towerConfigArbitrary()])('round-trips losslessly', roundTripsLosslessly)
+
+  // RPT-014: this seed once drew blockHeight 4399942016342.605, a thousandth that is not an exact double.
+  test.prop([towerConfigArbitrary()], { seed: -1125203290 })('round-trips losslessly with the RPT-014 seed', roundTripsLosslessly)
+
+  it('rejects the RPT-014 thousandth that rounds to a neighbouring double', () => {
+    const height = 4399942016342.605
+    expect(hasNameDecimals(height)).toBe(false)
+    expect(validateTowerConfig({ ...validBase, baseHeight: height })).toEqual(['base height must have at most 3 decimals'])
   })
 
   it('round-trips the boundary heights validation accepts', () => {
