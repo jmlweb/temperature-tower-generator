@@ -49,6 +49,28 @@ describe('motion-derived layers', () => {
     ])
   })
 
+  it('homes only the axes G28 names, so a mid-print pause keeps the layer Z', () => {
+    const pause = ['G91', 'G1 Z10', 'G90', 'G28 X', 'M0', 'G91', 'G1 Z-10', 'G90']
+    const motion = analyze(['M83', 'G1 Z0.2', 'G1 X1 Y1 E1', 'G1 Z0.4', 'G1 X2 Y1 E1', ...pause, 'G1 X3 Y1 E1', 'G1 Z0.6', 'G1 X4 Y1 E1'].join('\n'))
+    expect(motion.layers.map((l) => l.z)).toEqual([0.2, 0.4, 0.6])
+    expect(motion.layers.some((l) => l.descending)).toBe(false)
+  })
+
+  it('reads G28 axis words with or without values and ignores the comment', () => {
+    const layerAfterHoming = (homing: string) =>
+      analyze(['M83', 'G1 X5 Y5 Z0.4', 'G1 X6 Y5 E1', homing, 'G1 X7 Y7 E1'].join('\n')).layers.map((l) => l.z)
+    expect(layerAfterHoming('G28 X0 Y0')).toEqual([0.4])
+    expect(layerAfterHoming('g28 x y ; home Z later')).toEqual([0.4])
+    expect(layerAfterHoming('G28 Z')).toEqual([0.4, 0])
+  })
+
+  it('homes X, Y and Z on a bare G28 and on G28 W', () => {
+    for (const homing of ['G28', 'G28 W', 'G28 ; home all']) {
+      const motion = analyze(['M83', 'G1 X5 Y5 Z0.4', 'G1 X6 Y5 E1', homing, 'G1 X1 E1'].join('\n'))
+      expect(motion.layers.map((l) => l.z)).toEqual([0.4, 0])
+    }
+  })
+
   it('flags descending layers and finds the typical height', () => {
     const motion = analyze(['M83', 'G1 Z0.2', 'G1 X1 E1', 'G1 Z0.4', 'G1 X2 E1', 'G1 Z0.6', 'G1 X3 E1', 'G1 Z0.2', 'G1 X4 E1'].join('\n'))
     expect(motion.layers.map((l) => l.descending)).toEqual([false, false, false, true])

@@ -13,3 +13,4 @@
 | LRN-009 | n / 1000 for large integers is not an exact 3-decimal double | testing, property, filename-codec | active | 2026-12-02 |
 | LRN-010 | Below 2^53, thousandths fail the 3-decimal round only between 2^42 and 2^43 | filename-codec, floating-point, property-testing | active | 2026-12-08 |
 | LRN-011 | Start G-code purge Z is literal, so the purge can be its own motion layer | validation, gcode, fixtures, prusaslicer | active | 2026-12-05 |
+| LRN-012 | G28 axis letters must be read from the raw command, the parser drops valueless words | gcode, motion, parser | active | 2026-12-11 |

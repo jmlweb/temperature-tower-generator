@@ -4,10 +4,10 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 2 |
+| Pending | 1 |
 | Active | 0 |
 | Blocked | 2 |
-| Complete | 18 |
+| Complete | 19 |
 
 ## Active Tasks
 
@@ -19,12 +19,12 @@
 | ID | Title | Priority | Tags | Created |
 |----|-------|----------|------|---------|
 | TSK-007 | Public launch with counter and physical print gate | P3 | release, community | 2026-10-18 |
-| TSK-022 | Fix: G28 with axis words resets Z in motion analysis | P4 |  | 2026-12-08 |
 
 ## Recently Completed
 
 | ID | Title | Completed |
 |----|-------|-----------|
+| TSK-022 | Fix: G28 with axis words resets Z in motion analysis | 2026-12-11 |
 | TSK-021 | Fix: Filename codec round-trip property test fails intermittently on thousandths heights validation rejects | 2026-12-08 |
 | TSK-020 | Fix: First layer taller than the start G-code purge Z is rejected as variable layer height | 2026-12-05 |
 | TSK-019 | Fix: Tier labels are cut by the keyhole and unreadable at block heights above 12 mm | 2026-12-02 |
@@ -34,5 +34,3 @@
 | TSK-010 | Fix: No warning when Custom tiers fall below the cold-extrusion limit | 2026-11-12 |
 | TSK-011 | Fix: Tower config accepts a step that skips the top tier or leaves a single tier | 2026-11-12 |
 | TSK-013 | Fix: Plain G-code with non-UTF-8 bytes loses them in the output | 2026-11-12 |
-| TSK-012 | Fix: No CI workflow runs typecheck and tests on pull requests | 2026-11-11 |
-| TSK-014 | Fix: Binary G-code report status double-counts inserted tier commands | 2026-11-11 |

@@ -36,6 +36,22 @@ export interface MotionAnalysis {
 
 const isCloseTo = (a: number, b: number): boolean => Math.abs(a - b) <= Z_EPSILON
 
+const HOMING_AXES = ['X', 'Y', 'Z'] as const
+type HomingAxis = (typeof HOMING_AXES)[number]
+
+/**
+ * Firmware homes only the axes a `G28` names, and all three when it names none
+ * (bare `G28`, Prusa's `G28 W`). Axis letters are read from the command text
+ * because the parser keeps only letters followed by a number, so `G28 X` has no words.
+ */
+const homedAxes = (line: GcodeLine): ReadonlySet<HomingAxis> => {
+  const semicolon = line.raw.indexOf(';')
+  const command = semicolon === -1 ? line.raw : line.raw.slice(0, semicolon)
+  const axisText = command.replace(/^\s*G28/i, '').toUpperCase()
+  const named = HOMING_AXES.filter((axis) => axisText.includes(axis))
+  return new Set(named.length === 0 ? HOMING_AXES : named)
+}
+
 export const analyzeMotion = (lines: readonly GcodeLine[]): MotionAnalysis => {
   let absolutePositioning = true
   let absoluteExtrusion = true
@@ -108,11 +124,13 @@ export const analyzeMotion = (lines: readonly GcodeLine[]): MotionAnalysis => {
         if (line.words.Z !== undefined) z = line.words.Z
         if (line.words.E !== undefined) e = line.words.E
         break
-      case 'G28':
-        x = 0
-        y = 0
-        z = 0
+      case 'G28': {
+        const axes = homedAxes(line)
+        if (axes.has('X')) x = 0
+        if (axes.has('Y')) y = 0
+        if (axes.has('Z')) z = 0
         break
+      }
       case 'M104':
       case 'M109':
         temperatureLines.push({
