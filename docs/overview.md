@@ -43,7 +43,7 @@ Roadmap gates: Phase 1 ends with one physical tower printed from PrusaSlicer out
 - Time: ~5 h/week, spare time; public launch by 2027-01-15. Phase 1 plus TSK-001 is ~67 h before cuts and ~59 h after, against a ~61 h window (see `docs/evaluation.md`).
 - Budget: €0 beyond a free static host and a free-tier event counter.
 - Platform: desktop browsers only.
-- Privacy: no telemetry beyond an anonymous event counter; files never leave the device.
+- Privacy: no telemetry beyond an anonymous event counter; G-code never leaves the device, and the tower STL leaves it only on a click on "Print with EasyPrint" (ADR-0017).
 - Stack: TypeScript strict, pnpm workspace, Vite.
 - Compatibility: Phase 1 supports PrusaSlicer G-code on Marlin/Prusa/Klipper firmware. Klipper needs the printer profile's G-code flavor set to Klipper (ADR-0012).
 

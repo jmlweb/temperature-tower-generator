@@ -1,6 +1,6 @@
 # 0001. Client-side only processing on static hosting
 
-**Status:** accepted
+**Status:** accepted; ADR-0017 adds one user-initiated upload of the tower STL to Prusa EasyPrint, so "user files never leave the device" now holds for G-code only
 
 ## Context
 The project has a €0 budget, ~5 h/week of maintenance time and a community goal. Users upload G-code tied to their own printer, and the plan promises "no install, no server". A backend would add cost, an operations burden and a privacy question, and none of the work needs one: tower generation and G-code rewriting are deterministic functions of the user's input. The success metric still needs a count of processing events.
