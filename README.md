@@ -1,6 +1,6 @@
 # Slicer-Agnostic Temperature Tower Generator
 
-**[Open the tool](https://jmlweb.github.io/temperature-tower-generator/)** · free, no install, no account
+**[Open the tool](https://jmlweb.github.io/temperature-tower-generator/)** · [Printables Apps listing](https://www.printables.com/app/oZ0mENb-temperature-tower-generator) · free, no install, no account
 
 PrusaSlicer 2.x has no built-in temperature tower. This browser tool generates a labelled tower STL, then rewrites the G-code you sliced with your own profile so each tier prints at its own temperature. It shows every change before you download.
 
