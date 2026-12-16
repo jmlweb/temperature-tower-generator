@@ -18,7 +18,7 @@ The report, before the download unlocks:
 
 ## Privacy
 
-Your G-code, STL and settings are never uploaded. The only network request is one anonymous "file processed" count when you click the modified G-code download, in production builds only (`docs/adr/0001-client-side-only-processing.md`).
+Your G-code is never uploaded. The tower STL, whose file name holds the tower settings, is uploaded to Printables only when you click "Print with EasyPrint" (`docs/adr/0017-easyprint-export-uploads-the-stl.md`). The only other network request is one anonymous "file processed" count when you click the modified G-code download, in production builds only (`docs/adr/0001-client-side-only-processing.md`).
 
 ## Development
 

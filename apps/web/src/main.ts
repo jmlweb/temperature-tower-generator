@@ -3,6 +3,7 @@ import { createConfigForm } from './config-form.ts'
 import { createCounter } from './counter.ts'
 import { el, replaceChildren } from './dom.ts'
 import { downloadBlob } from './download.ts'
+import { openEasyPrintTab, sendToEasyPrint } from './easyprint.ts'
 import { icon } from './icons.ts'
 import { renderReport } from './report-view.ts'
 import { createGcodeClient, createTowerClient, type InspectResult } from './worker-client.ts'
@@ -58,6 +59,34 @@ generateButton.addEventListener('click', async () => {
     generateButton.disabled = false
   }
 })
+const easyPrintButton = el('button', { type: 'button', class: 'secondary' }, 'Print with EasyPrint')
+easyPrintButton.addEventListener('click', async () => {
+  const problems = configForm.problems()
+  if (problems.length > 0) {
+    setStatus(stlStatus, 'error', `Fix the config first: ${problems.join('; ')}`)
+    return
+  }
+  const tab = openEasyPrintTab()
+  if (!tab) {
+    setStatus(stlStatus, 'error', 'The browser blocked the EasyPrint tab. Allow pop-ups for this page and try again.')
+    return
+  }
+  easyPrintButton.disabled = true
+  setStatus(stlStatus, 'busy', 'Building the tower in a worker (loads the CSG engine on first use)…')
+  try {
+    const built = await tower.build(configForm.getConfig())
+    sendToEasyPrint(tab, built.stl, built.fileName)
+    setStatus(stlStatus, 'ok', `Sent ${built.fileName} to EasyPrint in a new tab. Slice it there, then upload the G-code in step 2.`)
+    stepOne.dataset['state'] = 'done'
+    stepTwo.dataset['state'] = 'active'
+  } catch (error) {
+    tab.close()
+    setStatus(stlStatus, 'error', `Could not build the tower: ${error instanceof Error ? error.message : String(error)}`)
+  } finally {
+    easyPrintButton.disabled = false
+  }
+})
+const easyPrintNote = el('p', { class: 'step-note' }, 'Print with EasyPrint uploads the tower STL to Printables. Your G-code never leaves your device.')
 
 // Step 2: G-code upload and config recovery
 const sliceSteps = el(
@@ -242,7 +271,7 @@ configForm.onChange(() => {
   rerunTimer = setTimeout(() => void runTransform({ shouldScroll: false }), RERUN_DELAY_MS)
 })
 
-const stepOne = step('1', 'Configure the tower and download the STL', 'Downloads an STL', 'active', configForm.element, el('div', { class: 'actions' }, generateButton), stlStatus)
+const stepOne = step('1', 'Configure the tower and download the STL', 'Downloads an STL', 'active', configForm.element, el('div', { class: 'actions' }, generateButton, easyPrintButton), easyPrintNote, stlStatus)
 const stepTwo = step('2', 'Slice it and upload the G-code', 'Plain or binary G-code', 'ready', sliceSteps, dropzone, recoveryNotice, uploadStatus, supportNote)
 const stepThree = step('3', 'Review the changes and download', 'Download unlocks after review', 'waiting', reportContainer, downloadContainer)
 resetReport()
@@ -261,7 +290,7 @@ app.append(
       el(
         'div',
         { class: 'pills' },
-        el('span', { class: 'pill' }, icon('shield'), 'Runs in your browser: files never leave your device'),
+        el('span', { class: 'pill' }, icon('shield'), 'Runs in your browser: your G-code never leaves your device'),
         el('span', { class: 'pill' }, 'Free, no account'),
         el('span', { class: 'pill' }, 'PrusaSlicer .gcode and .bgcode'),
       ),
