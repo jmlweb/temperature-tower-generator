@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 1 |
+| Pending | 2 |
 | Active | 0 |
 | Blocked | 2 |
 | Complete | 19 |
@@ -19,6 +19,7 @@
 | ID | Title | Priority | Tags | Created |
 |----|-------|----------|------|---------|
 | TSK-007 | Public launch with counter and physical print gate | P3 | release, community | 2026-10-18 |
+| TSK-023 | Fix: A superseded G-code upload can overwrite the newer one, so the report and download belong to a file other than the one shown | P4 | web, bug | 2026-12-17 |
 
 ## Recently Completed
 
