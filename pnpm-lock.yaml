@@ -192,8 +192,8 @@ importers:
         specifier: ^24.19.5
         version: 24.19.5
       fast-check:
-        specifier: ^5.0.0
-        version: 5.0.0
+        specifier: ^4.11.0
+        version: 4.11.0
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -520,9 +520,9 @@ packages:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
     engines: {node: '>=12.0.0'}
 
-  fast-check@5.0.0:
-    resolution: {integrity: sha512-n1fW0ywNtHeH4A7rUkDSooxnefNGPLq0zXfg85njjkPcVwY7O4xc8fZcawxRs6sseIbyaP9XZyD+iIF4tz1K4Q==}
-    engines: {node: '>=22.12.0'}
+  fast-check@4.11.0:
+    resolution: {integrity: sha512-V4Uc238rhQOdQlc+Gz7JG6SGBtrWnWL8d/6RyiBeCMcNKMhF6DZ0KkAVHJSyNV5r4lA0PmIpZ6iRpTVoz4qjoA==}
+    engines: {node: '>=12.17.0'}
 
   fdir@6.5.0:
     resolution: {integrity: sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==}
@@ -772,7 +772,7 @@ snapshots:
 
   '@fast-check/vitest@0.6.2(vitest@5.1.2(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)))':
     dependencies:
-      fast-check: 5.0.0
+      fast-check: 4.11.0
       vitest: 5.1.2(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5))
 
   '@jridgewell/resolve-uri@3.1.2': {}
@@ -936,7 +936,7 @@ snapshots:
 
   expect-type@1.4.0: {}
 
-  fast-check@5.0.0:
+  fast-check@4.11.0:
     dependencies:
       pure-rand: 8.4.2
 
