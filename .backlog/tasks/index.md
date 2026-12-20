@@ -4,10 +4,10 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 2 |
+| Pending | 1 |
 | Active | 0 |
 | Blocked | 2 |
-| Complete | 19 |
+| Complete | 20 |
 
 ## Active Tasks
 
@@ -19,12 +19,12 @@
 | ID | Title | Priority | Tags | Created |
 |----|-------|----------|------|---------|
 | TSK-007 | Public launch with counter and physical print gate | P3 | release, community | 2026-10-18 |
-| TSK-023 | Fix: A superseded G-code upload can overwrite the newer one, so the report and download belong to a file other than the one shown | P4 | web, bug | 2026-12-17 |
 
 ## Recently Completed
 
 | ID | Title | Completed |
 |----|-------|-----------|
+| TSK-023 | Fix: A superseded G-code upload can overwrite the newer one, so the report and download belong to a file other than the one shown | 2026-12-20 |
 | TSK-022 | Fix: G28 with axis words resets Z in motion analysis | 2026-12-11 |
 | TSK-021 | Fix: Filename codec round-trip property test fails intermittently on thousandths heights validation rejects | 2026-12-08 |
 | TSK-020 | Fix: First layer taller than the start G-code purge Z is rejected as variable layer height | 2026-12-05 |
@@ -34,4 +34,3 @@
 | TSK-009 | Fix: Tier 0 M109 R turns the hotend off on Klipper firmware | 2026-11-12 |
 | TSK-010 | Fix: No warning when Custom tiers fall below the cold-extrusion limit | 2026-11-12 |
 | TSK-011 | Fix: Tower config accepts a step that skips the top tier or leaves a single tier | 2026-11-12 |
-| TSK-013 | Fix: Plain G-code with non-UTF-8 bytes loses them in the output | 2026-11-12 |
