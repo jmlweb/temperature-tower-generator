@@ -1,4 +1,4 @@
-import { ConfigSource, MATERIAL_PRESETS, countTierCommands, TOOL_VERSION, encodeTowerConfigName, findPreset, type ProcessResult, type TowerConfig } from '@temptower/core'
+import { ConfigSource, MATERIAL_PRESETS, countTierCommands, TOOL_VERSION, findPreset, type ProcessResult, type TowerConfig } from '@temptower/core'
 import { createConfigForm } from './config-form.ts'
 import { createCounter } from './counter.ts'
 import { el, replaceChildren } from './dom.ts'
@@ -6,6 +6,7 @@ import { downloadBlob } from './download.ts'
 import { openEasyPrintTab, sendToEasyPrint } from './easyprint.ts'
 import { icon } from './icons.ts'
 import { renderReport } from './report-view.ts'
+import { createUploadLoader } from './upload-loader.ts'
 import { createGcodeClient, createTowerClient, type InspectResult } from './worker-client.ts'
 import './styles.css'
 
@@ -214,31 +215,30 @@ const runTransform = async ({ shouldScroll }: { shouldScroll: boolean }): Promis
   }
 }
 
-const loadFile = async (file: File): Promise<void> => {
-  // Cleared until inspection succeeds, so a config edit meanwhile cannot transform a half-loaded file.
-  loadedFileName = null
-  clearTimeout(rerunTimer)
-  resetReport()
-  replaceChildren(recoveryNotice)
-  fileChip.textContent = file.name
-  setStatus(uploadStatus, 'busy', `Reading ${file.name}…`)
-  try {
-    const inspected = await gcode.inspect(file.name, await file.arrayBuffer())
-    const previous = configForm.getConfig()
-    const recovered = inspected.inspection.recovered
-    const isConfigChanged = recovered !== null && encodeTowerConfigName(recovered.config) !== encodeTowerConfigName(previous)
-    if (recovered && isConfigChanged) {
-      configForm.setConfig(recovered.config)
-      showRecoveryNotice(recovered.config, recovered.source, previous)
-    }
-    setStatus(uploadStatus, inspected.binaryError === null ? 'ok' : 'info', describeRecovery(inspected, isConfigChanged))
-    loadedFileName = file.name
-    stepTwo.dataset['state'] = 'active'
-    await runTransform({ shouldScroll: true })
-  } catch (error) {
-    setStatus(uploadStatus, 'error', `Could not read the file: ${error instanceof Error ? error.message : String(error)}`)
-  }
-}
+const loadFile = createUploadLoader({
+  inspect: gcode.inspect,
+  view: {
+    showReading: (fileName) => {
+      // Cleared until inspection succeeds, so a config edit meanwhile cannot transform a half-loaded file.
+      loadedFileName = null
+      clearTimeout(rerunTimer)
+      resetReport()
+      replaceChildren(recoveryNotice)
+      fileChip.textContent = fileName
+      setStatus(uploadStatus, 'busy', `Reading ${fileName}…`)
+    },
+    getConfig: () => configForm.getConfig(),
+    setConfig: (config) => configForm.setConfig(config),
+    offerUndo: showRecoveryNotice,
+    showInspection: (_fileName, inspected, isConfigChanged) => setStatus(uploadStatus, inspected.binaryError === null ? 'ok' : 'info', describeRecovery(inspected, isConfigChanged)),
+    markLoaded: (fileName) => {
+      loadedFileName = fileName
+      stepTwo.dataset['state'] = 'active'
+    },
+    transform: () => runTransform({ shouldScroll: true }),
+    showReadError: (_fileName, error) => setStatus(uploadStatus, 'error', `Could not read the file: ${error instanceof Error ? error.message : String(error)}`),
+  },
+})
 
 fileInput.addEventListener('change', () => {
   const file = fileInput.files?.[0]
