@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 1 |
+| Pending | 2 |
 | Active | 0 |
 | Blocked | 2 |
 | Complete | 20 |
@@ -19,6 +19,7 @@
 | ID | Title | Priority | Tags | Created |
 |----|-------|----------|------|---------|
 | TSK-007 | Public launch with counter and physical print gate | P3 | release, community | 2026-10-18 |
+| TSK-024 | Fix: Re-selecting a re-exported G-code with the same name in Browse files does not reload it | P4 |  | 2026-12-20 |
 
 ## Recently Completed
 
