@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 2 |
+| Pending | 3 |
 | Active | 0 |
 | Blocked | 2 |
 | Complete | 20 |
@@ -20,6 +20,7 @@
 |----|-------|----------|------|---------|
 | TSK-007 | Public launch with counter and physical print gate | P3 | release, community | 2026-10-18 |
 | TSK-024 | Fix: Re-selecting a re-exported G-code with the same name in Browse files does not reload it | P4 |  | 2026-12-20 |
+| TSK-025 | Fix: RepRapFirmware G-code is accepted silently and keeps the slicer's G10 temperature change | P3 |  | 2026-12-23 |
 
 ## Recently Completed
 
