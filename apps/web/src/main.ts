@@ -4,6 +4,7 @@ import { createCounter } from './counter.ts'
 import { el, replaceChildren } from './dom.ts'
 import { downloadBlob } from './download.ts'
 import { openEasyPrintTab, sendToEasyPrint } from './easyprint.ts'
+import { onFilePicked } from './file-picker.ts'
 import { icon } from './icons.ts'
 import { renderReport } from './report-view.ts'
 import { createUploadLoader } from './upload-loader.ts'
@@ -240,10 +241,8 @@ const loadFile = createUploadLoader({
   },
 })
 
-fileInput.addEventListener('change', () => {
-  const file = fileInput.files?.[0]
-  if (file) void loadFile(file)
-})
+onFilePicked(fileInput, (file) => void loadFile(file))
+
 const setDropActive = (isActive: boolean): void => {
   dropzone.classList.toggle('active', isActive)
   dropzoneTitle.textContent = isActive ? 'Release to load the file' : 'Drop your sliced G-code here'
