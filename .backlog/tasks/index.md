@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 1 |
+| Pending | 2 |
 | Active | 0 |
 | Blocked | 2 |
 | Complete | 21 |
@@ -19,6 +19,7 @@
 | ID | Title | Priority | Tags | Created |
 |----|-------|----------|------|---------|
 | TSK-007 | Public launch with counter and physical print gate | P3 | release, community | 2026-10-18 |
+| TSK-025 | Fix: RepRapFirmware G-code is accepted silently and keeps the slicer's G10 temperature change | P3 |  | 2026-12-23 |
 
 ## Recently Completed
 
