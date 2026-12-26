@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 1 |
+| Pending | 3 |
 | Active | 0 |
 | Blocked | 2 |
 | Complete | 22 |
@@ -19,6 +19,8 @@
 | ID | Title | Priority | Tags | Created |
 |----|-------|----------|------|---------|
 | TSK-007 | Public launch with counter and physical print gate | P3 | release, community | 2026-10-18 |
+| TSK-026 | Fix: A positive printer z_offset starts every tier one layer early | P4 |  | 2026-12-26 |
+| TSK-027 | Fix: A failed CSG engine download breaks STL generation until the page is reloaded | P4 |  | 2026-12-26 |
 
 ## Recently Completed
 
