@@ -1,6 +1,6 @@
 # 0012. Klipper waiting tiers use `M109 S`
 
-**Status:** accepted; supersedes the Klipper line of ADR-0010 (waiting command) and amends ADR-0009
+**Status:** accepted; supersedes the Klipper line of ADR-0010 (waiting command) and amends ADR-0009; ADR-0018 refuses `gcode_flavor = reprapfirmware` before the dialect is picked
 
 ## Context
 ADR-0010 made every waiting tier (tier 0 always, tiers 1+ when `waitForTemperature`) an `M109 R<t>`, and stated that "Klipper ignores `R` and waits in both directions anyway". The first half is right and the second is wrong (RPT-002). At Klipper commit `0cee841e31d701595b3e509a0b502f6e320f52a8`:

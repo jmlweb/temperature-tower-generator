@@ -3,12 +3,13 @@ import { typicalLayerHeight } from './motion.ts'
 import type { SlicerInfo } from './slicers/types.ts'
 import { COLD_EXTRUSION_MIN_TEMPERATURE, findPreset, PRUSA_MAX_NOZZLE_TEMPERATURE, temperaturesAbovePrinterLimit, temperaturesBelowColdExtrusionLimit, temperaturesOutsidePreset, towerHeight, Z_EPSILON, type TowerConfig } from './tower-config.ts'
 
-/** Every check is in the `error` or `warning` list of ADR-0004, as amended by ADR-0007 (binary input), ADR-0008 (arcs allowed) and ADR-0010 (first-layer-above-tier-0 removed) and ADR-0011 (temperature above the printer limit) and ADR-0014 (temperature below the cold-extrusion limit). */
+/** Every check is in the `error` or `warning` list of ADR-0004, as amended by ADR-0007 (binary input), ADR-0008 (arcs allowed) and ADR-0010 (first-layer-above-tier-0 removed) and ADR-0011 (temperature above the printer limit) and ADR-0014 (temperature below the cold-extrusion limit) and ADR-0018 (unsupported G-code flavor). */
 export const ValidationCode = {
   NO_EXTRUSION: 'no-extrusion',
   VARIABLE_LAYER_HEIGHT: 'variable-layer-height',
   MULTIPLE_OBJECTS: 'multiple-objects',
   BINARY_GCODE_UNREADABLE: 'binary-gcode-unreadable',
+  UNSUPPORTED_GCODE_FLAVOR: 'unsupported-gcode-flavor',
   HEIGHT_MISMATCH: 'height-mismatch',
   HEIGHT_OFF_BY_ONE_LAYER: 'height-off-by-one-layer',
   TEMPERATURE_OUTSIDE_PRESET: 'temperature-outside-preset',
@@ -37,6 +38,9 @@ export interface ValidationInput {
 }
 
 const LAYER_HEIGHT_TOLERANCE = 0.0015
+/** RepRapFirmware sets temperatures with `G10`, which the transform does not read (ADR-0018). */
+const UNSUPPORTED_GCODE_FLAVORS: readonly string[] = ['reprapfirmware']
+
 const error = (code: ValidationCode, message: string): ValidationIssue => ({ severity: Severity.ERROR, code, message })
 const warning = (code: ValidationCode, message: string): ValidationIssue => ({ severity: Severity.WARNING, code, message })
 
@@ -61,6 +65,11 @@ export const validateGcode = ({ motion, slicer, config, binaryError }: Validatio
   }
   const issues: ValidationIssue[] = []
   const { layers } = motion
+
+  const flavor = slicer.config.gcode_flavor?.trim().toLowerCase()
+  if (flavor !== undefined && UNSUPPORTED_GCODE_FLAVORS.includes(flavor)) {
+    issues.push(error(ValidationCode.UNSUPPORTED_GCODE_FLAVOR, `The file uses the ${flavor} G-code flavor, which is not supported yet: its temperature commands differ from Marlin and Klipper, so the tiers would print at wrong temperatures.`))
+  }
 
   if (!motion.hasExtrusion || layers.length === 0) {
     issues.push(error(ValidationCode.NO_EXTRUSION, 'No extruding moves found, so no layers could be detected.'))

@@ -1,0 +1,17 @@
+{
+  "config": {
+    "material": "PLA",
+    "startTemperature": 230,
+    "endTemperature": 220,
+    "step": 5,
+    "blockHeight": 6,
+    "baseHeight": 1,
+    "waitForTemperature": false
+  },
+  "expect": {
+    "errors": [
+      "unsupported-gcode-flavor"
+    ]
+  },
+  "notes": "Synthetic fixture written by scripts/slice-fixtures.ts: gcode_flavor = reprapfirmware with the G10 temperature change PrusaSlicer writes at the second layer for that flavor. The transform reads only M104/M109, so the file is refused (RPT-018, ADR-0018)."
+}
