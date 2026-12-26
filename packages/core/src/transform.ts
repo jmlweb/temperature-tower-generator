@@ -75,7 +75,7 @@ export const tierMarkerLine = (tier: number): string => `${MARKER} tier ${tier}`
 export const TemperatureDialect = { MARLIN: 'marlin', KLIPPER: 'klipper' } as const
 export type TemperatureDialect = (typeof TemperatureDialect)[keyof typeof TemperatureDialect]
 
-/** PrusaSlicer's `gcode_flavor`; anything but `klipper` keeps the Marlin form (ADR-0012). */
+/** PrusaSlicer's `gcode_flavor`; anything but `klipper` keeps the Marlin form (ADR-0012). Validation refuses unsupported flavors first (ADR-0018). */
 export const temperatureDialect = (gcodeFlavor: string | undefined): TemperatureDialect =>
   gcodeFlavor?.trim().toLowerCase() === 'klipper' ? TemperatureDialect.KLIPPER : TemperatureDialect.MARLIN
 

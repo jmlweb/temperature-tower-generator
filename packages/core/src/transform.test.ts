@@ -275,6 +275,23 @@ describe('dialect from the slicer config (ADR-0012)', () => {
   })
 })
 
+describe('unsupported G-code flavor (ADR-0018)', () => {
+  const process = (bytes: Uint8Array, fileName: string) => processGcode({ file: loadGcodeFile({ fileName, bytes }), config })
+  const text = `${towerGcode(19)}\n`
+
+  it.each([
+    ['the plain config block', utf8Encode(`${text}; gcode_flavor = reprapfirmware\n`), 'tower.gcode'],
+    ['binary printer metadata', binaryFile(text, { printer_model: 'DUET', gcode_flavor: 'reprapfirmware' }), 'tower.bgcode'],
+  ])('blocks the output and names the flavor read from %s', (_source, bytes, fileName) => {
+    const result = process(bytes, fileName)
+    expect(result.report.errors.map((issue) => issue.code)).toEqual(['unsupported-gcode-flavor'])
+    expect(result.report.errors[0]!.message).toContain('reprapfirmware')
+    expect(result.report.canDownload).toBe(false)
+    expect(result.output).toBeNull()
+    expect(result.outputBytes).toBeNull()
+  })
+})
+
 /**
  * Undoes the three ADR-0002 changes on raw output bytes: drops header and
  * inserted tier lines and unwraps neutralized lines. Latin-1 maps each byte to

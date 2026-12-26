@@ -1,0 +1,50 @@
+{
+  "toolVersion": "0.1.0",
+  "fileName": "unsupported-gcode-flavor.gcode",
+  "slicer": {
+    "name": "PrusaSlicer",
+    "version": "2.8.1"
+  },
+  "input": {
+    "format": "text",
+    "binary": null
+  },
+  "profileTemperature": {
+    "value": 215,
+    "source": "slicer-config"
+  },
+  "config": {
+    "material": "PLA",
+    "startTemperature": 230,
+    "endTemperature": 220,
+    "step": 5,
+    "blockHeight": 6,
+    "baseHeight": 1,
+    "waitForTemperature": false
+  },
+  "configName": "temptower_v1_PLA_230to220_step5_h6_b1_m104",
+  "layers": {
+    "count": 95,
+    "typicalHeight": 0.2,
+    "maxZ": 19,
+    "expectedHeight": 19
+  },
+  "errors": [
+    {
+      "severity": "error",
+      "code": "unsupported-gcode-flavor",
+      "message": "The file uses the reprapfirmware G-code flavor, which is not supported yet: its temperature commands differ from Marlin and Klipper, so the tiers would print at wrong temperatures."
+    }
+  ],
+  "warnings": [],
+  "tiers": [],
+  "inserted": [],
+  "neutralized": [],
+  "chart": [
+    {
+      "z": 19,
+      "temperature": null
+    }
+  ],
+  "canDownload": false
+}
