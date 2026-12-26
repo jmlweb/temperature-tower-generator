@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 2 |
+| Pending | 4 |
 | Active | 0 |
 | Blocked | 2 |
 | Complete | 21 |
@@ -20,6 +20,8 @@
 |----|-------|----------|------|---------|
 | TSK-007 | Public launch with counter and physical print gate | P3 | release, community | 2026-10-18 |
 | TSK-025 | Fix: RepRapFirmware G-code is accepted silently and keeps the slicer's G10 temperature change | P3 |  | 2026-12-23 |
+| TSK-026 | Fix: A positive printer z_offset starts every tier one layer early | P4 |  | 2026-12-26 |
+| TSK-027 | Fix: A failed CSG engine download breaks STL generation until the page is reloaded | P4 |  | 2026-12-26 |
 
 ## Recently Completed
 
