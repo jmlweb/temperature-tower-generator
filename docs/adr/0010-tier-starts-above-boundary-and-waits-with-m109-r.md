@@ -1,6 +1,6 @@
 # 0010. Tiers start above the boundary and wait with `M109 R`
 
-**Status:** accepted; amends ADR-0003 (layer mapping), ADR-0009 (wait command, warning) and ADR-0004 (warning list). The Klipper line is superseded by ADR-0012
+**Status:** accepted; amends ADR-0003 (layer mapping), ADR-0009 (wait command, warning) and ADR-0004 (warning list). The Klipper line is superseded by ADR-0012; ADR-0019 removes the printer's Z offset from the layer Z before the comparison
 
 ## Context
 An expert review of the generator found two defects.

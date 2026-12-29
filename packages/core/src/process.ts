@@ -53,7 +53,7 @@ export const processGcode = ({ file, config }: ProcessInput): ProcessResult => {
   const blocked = hasErrors(issues)
   // MeatPack drops inline comments, so binary output carries the tier marker on its own line (ADR-0007).
   const dialect = temperatureDialect(slicer.config.gcode_flavor)
-  const transformed = blocked ? null : transformGcode({ lines, motion, config, markerStyle: file.binary ? 'line' : 'inline', dialect })
+  const transformed = blocked ? null : transformGcode({ lines, motion, config, zOffset: slicer.zOffset, markerStyle: file.binary ? 'line' : 'inline', dialect })
   const report = buildReport({
     fileName: file.fileName,
     slicer,

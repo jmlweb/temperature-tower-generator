@@ -13,6 +13,7 @@ export const UNKNOWN_SLICER: SlicerInfo = {
   filamentType: null,
   layerHeight: null,
   firstLayerHeight: null,
+  zOffset: 0,
   completeObjects: null,
   printerModel: null,
   objectNames: [],

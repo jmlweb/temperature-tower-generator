@@ -16,3 +16,4 @@
 | LRN-012 | G28 axis letters must be read from the raw command, the parser drops valueless words | gcode, motion, parser | active | 2026-12-11 |
 | LRN-013 | Check upload staleness before posting inspect to the FIFO G-code worker | web, bug, worker | active | 2026-12-20 |
 | LRN-014 | Web tests load fixtures with ?raw because node:fs fails typecheck | web, vitest, typecheck | active | 2026-12-23 |
+| LRN-015 | PrusaSlicer z_offset shifts object layers and markers but not the start G-code purge | gcode, prusaslicer, validation, fixtures | active | 2026-12-29 |

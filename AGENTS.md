@@ -31,6 +31,7 @@ Slicer-Agnostic Temperature Tower Generator is a free, 100% client-side browser 
   - A neutralized input line is prefixed with `; [temptower] neutralized: `.
   - All other input lines appear byte-for-byte, in the raw input bytes too: plain text that is not valid UTF-8 is read and written as Latin-1. A property test checks raw bytes.
 - Tier 0 starts at Z 0: its command is a waiting `M109` (whatever `waitForTemperature` says) before the first extruding move of the file, so the purge and base print at tier 0's temperature (ADR-0009, ADR-0010). A tier starts at the first layer whose top Z is above its start Z, and waiting tiers use `M109 R` so the nozzle also waits for cooling (ADR-0010), or `M109 S` for Klipper, which reads only `S` (ADR-0012).
+- PrusaSlicer adds the printer's `z_offset` to every object layer Z and marker, not to the start G-code. Tier starts and the height check compare the layer Z minus `SlicerInfo.zOffset` with model Z (ADR-0019).
 - The temperature dialect comes from the slicer config's `gcode_flavor`: `klipper` selects `M109 S`, any other value or none keeps `M109 R` (ADR-0012), except `reprapfirmware`, which validation refuses with `unsupported-gcode-flavor` (ADR-0018).
 - Only `M104`/`M109` lines (including `T`-indexed variants) after the tier 0 command are neutralized, except turn-offs (`S0`). The start G-code before it is kept. A fixture covers both cases (ADR-0002, ADR-0009).
 - Layer boundaries come from motion state; slicer markers never override them and a disagreement emits a warning (ADR-0003).

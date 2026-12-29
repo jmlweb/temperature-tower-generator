@@ -49,11 +49,11 @@ const formatZ = (z: number): string => z.toFixed(2)
 /**
  * Index of the first object layer. Start G-code can extrude a purge line at its own Z (a literal
  * Z 0.2 on stock Prusa profiles), which motion makes a layer of its own when the first layer is at
- * another Z. The first slicer marker, or else `first_layer_height`, names the first object layer;
+ * another Z. The first slicer marker, or else `first_layer_height` plus the printer's Z offset, names the first object layer;
  * motion still decides every boundary (ADR-0003, ADR-0015). Without either, layer 0 is the first.
  */
 const firstObjectLayerIndex = (layers: readonly Layer[], slicer: SlicerInfo): number => {
-  const firstLayerZ = slicer.layerMarkers[0]?.z ?? slicer.firstLayerHeight
+  const firstLayerZ = slicer.layerMarkers[0]?.z ?? (slicer.firstLayerHeight === null ? null : slicer.firstLayerHeight + slicer.zOffset)
   if (firstLayerZ === null) return 0
   const index = layers.findIndex((layer) => Math.abs(layer.z - firstLayerZ) <= Z_EPSILON)
   return Math.max(index, 0)
@@ -93,7 +93,7 @@ export const validateGcode = ({ motion, slicer, config, binaryError }: Validatio
   }
 
   const expected = towerHeight(config)
-  const actual = motion.maxLayerZ
+  const actual = motion.maxLayerZ - slicer.zOffset
   const difference = Math.abs(actual - expected)
   if (difference > typical + Z_EPSILON) {
     issues.push(error(ValidationCode.HEIGHT_MISMATCH, `The model is ${formatZ(actual)} mm tall but the tower config expects ${formatZ(expected)} mm. Check the config or re-slice the matching STL without Z scaling.`))

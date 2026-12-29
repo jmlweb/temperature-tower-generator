@@ -122,6 +122,7 @@ export const prusaSlicerReader: SlicerReader = {
       filamentType: config.filament_type?.split(';')[0]?.trim() ?? null,
       layerHeight: parseNumber(config.layer_height),
       firstLayerHeight: parseNumber(config.first_layer_height),
+      zOffset: parseNumber(config.z_offset) ?? 0,
       completeObjects: parseBoolean(config.complete_objects),
       printerModel: config.printer_model ?? null,
       objectNames: collectObjectNames(lines, config.objects_info),

@@ -4,10 +4,10 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 3 |
+| Pending | 2 |
 | Active | 0 |
 | Blocked | 2 |
-| Complete | 22 |
+| Complete | 23 |
 
 ## Active Tasks
 
@@ -19,13 +19,13 @@
 | ID | Title | Priority | Tags | Created |
 |----|-------|----------|------|---------|
 | TSK-007 | Public launch with counter and physical print gate | P3 | release, community | 2026-10-18 |
-| TSK-026 | Fix: A positive printer z_offset starts every tier one layer early | P4 |  | 2026-12-26 |
 | TSK-027 | Fix: A failed CSG engine download breaks STL generation until the page is reloaded | P4 |  | 2026-12-26 |
 
 ## Recently Completed
 
 | ID | Title | Completed |
 |----|-------|-----------|
+| TSK-026 | Fix: A positive printer z_offset starts every tier one layer early | 2026-12-29 |
 | TSK-025 | Fix: RepRapFirmware G-code is accepted silently and keeps the slicer's G10 temperature change | 2026-12-26 |
 | TSK-024 | Fix: Re-selecting a re-exported G-code with the same name in Browse files does not reload it | 2026-12-23 |
 | TSK-023 | Fix: A superseded G-code upload can overwrite the newer one, so the report and download belong to a file other than the one shown | 2026-12-20 |
@@ -35,4 +35,3 @@
 | TSK-019 | Fix: Tier labels are cut by the keyhole and unreadable at block heights above 12 mm | 2026-12-02 |
 | TSK-018 | Fix: Multi-tool output neutralizes the inactive tool's heat command, so it prints cold while the warning says only the active tool changes | 2026-11-23 |
 | TSK-017 | Fix: Tower config accepts heights the STL name cannot encode, breaking the lossless round trip | 2026-11-20 |
-| TSK-009 | Fix: Tier 0 M109 R turns the hotend off on Klipper firmware | 2026-11-12 |

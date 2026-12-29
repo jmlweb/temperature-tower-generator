@@ -4,7 +4,7 @@ import type { MotionAnalysis } from './motion.ts'
 import { typicalLayerHeight } from './motion.ts'
 import { profileTemperature, type ProfileTemperature } from './profile-temperature.ts'
 import type { SlicerInfo } from './slicers/types.ts'
-import { towerHeight, type TowerConfig } from './tower-config.ts'
+import { roundZ, towerHeight, type TowerConfig } from './tower-config.ts'
 import type { Change, TierPlacement } from './transform.ts'
 import { hasErrors, Severity, type ValidationIssue } from './validation.ts'
 import { TOOL_VERSION } from './version.ts'
@@ -43,6 +43,7 @@ export interface Report {
   readonly layers: {
     readonly count: number
     readonly typicalHeight: number
+    /** Model height: the top layer's Z without the printer's Z offset (ADR-0019). */
     readonly maxZ: number
     readonly expectedHeight: number
   }
@@ -87,7 +88,7 @@ export const buildReport = ({ fileName, slicer, motion, config, issues, tiers, c
     layers: {
       count: motion.layers.length,
       typicalHeight: typicalLayerHeight(motion.layers),
-      maxZ: motion.maxLayerZ,
+      maxZ: roundZ(motion.maxLayerZ - slicer.zOffset),
       expectedHeight: towerHeight(config),
     },
     errors,
