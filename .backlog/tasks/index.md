@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 3 |
+| Pending | 4 |
 | Active | 0 |
 | Blocked | 2 |
 | Complete | 22 |
@@ -21,6 +21,7 @@
 | TSK-007 | Public launch with counter and physical print gate | P3 | release, community | 2026-10-18 |
 | TSK-026 | Fix: A positive printer z_offset starts every tier one layer early | P4 |  | 2026-12-26 |
 | TSK-027 | Fix: A failed CSG engine download breaks STL generation until the page is reloaded | P4 |  | 2026-12-26 |
+| TSK-028 | Fix: Smoothie and Repetier G-code gets M109 R, which those firmwares ignore | P3 |  | 2026-12-29 |
 
 ## Recently Completed
 
