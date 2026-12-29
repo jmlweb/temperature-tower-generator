@@ -22,6 +22,8 @@ export interface SlicerInfo {
   readonly filamentType: string | null
   readonly layerHeight: number | null
   readonly firstLayerHeight: number | null
+  /** Printer Z offset the slicer added to every object layer Z and marker, 0 when the config has none (ADR-0019). */
+  readonly zOffset: number
   readonly completeObjects: boolean | null
   readonly printerModel: string | null
   readonly objectNames: readonly string[]

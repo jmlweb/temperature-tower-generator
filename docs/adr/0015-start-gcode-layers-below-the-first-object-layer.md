@@ -1,6 +1,6 @@
 # 0015. Start G-code layers before the first object layer are exempt from the layer checks
 
-**Status:** accepted; refines the ADR-0004 `variable-layer-height` and `marker-mismatch` checks; corrects an assumption in the ADR-0009 context; keeps the ADR-0003 layer definition
+**Status:** accepted; refines the ADR-0004 `variable-layer-height` and `marker-mismatch` checks; corrects an assumption in the ADR-0009 context; keeps the ADR-0003 layer definition; ADR-0019 adds the printer's Z offset to the `first_layer_height` fallback
 
 ## Context
 Stock PrusaSlicer start G-code purges at a literal Z (MK3S: `G1 Z0.2 F720`), not at `[first_layer_height]` (RPT-013). ADR-0009 assumed the purge "extrudes at the first layer's Z", which holds only when `first_layer_height` is 0.2 mm. With a 0.3 mm first layer, motion analysis (ADR-0003) correctly makes the purge layer 0 at Z 0.2 and the first object layer layer 1 at Z 0.3, 0.1 mm higher. Validation exempted only layer 0 from the uniform-height check, so that 0.1 mm step raised `variable-layer-height` and blocked a valid file. The purge layer also has no `;LAYER_CHANGE` marker, so the marker count was off by one and `marker-mismatch` fired. Raising the first layer for adhesion is common, so this blocks real users.

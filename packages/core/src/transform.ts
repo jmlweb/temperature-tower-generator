@@ -10,6 +10,7 @@ export interface TierPlacement {
   /** Z from which the tier's temperature applies: 0 for tier 0 (ADR-0009). */
   readonly startZ: number
   readonly layerIndex: number | null
+  /** The layer's Z as written in the file, printer Z offset included (ADR-0019). */
   readonly layerZ: number | null
   /** Input line the tier command is inserted before, or null when no layer reaches the tier start. */
   readonly lineIndex: number | null
@@ -31,17 +32,20 @@ export interface TransformResult {
  * its top, so a layer topped exactly at the start still belongs to the tier below
  * (ADR-0010). Tier 0 starts at Z 0, so it lands on layer 0, whose first extruding
  * move is the start G-code's purge line in PrusaSlicer's stock profiles (ADR-0009).
- * Shared formula from tower-config (ADR-0005).
+ * Shared formula from tower-config (ADR-0005). `zOffset` is the printer's Z offset,
+ * which the slicer added to every object layer; the tier starts are model Z (ADR-0019).
  */
-export const planTiers = (config: TowerConfig, layers: readonly Layer[]): readonly TierPlacement[] => {
+export const planTiers = (config: TowerConfig, layers: readonly Layer[], zOffset = 0): readonly TierPlacement[] => {
   const placements: TierPlacement[] = []
   let searchFrom = 0
   for (let tier = 0; tier < tierCount(config); tier += 1) {
     const startZ = tierStartZ(config, tier)
+    // The start G-code purge has a literal Z without the offset, so tier 0 takes a layer above Z 0 either way (ADR-0019).
+    const reachedZ = (layer: Layer): number => (tier === 0 ? Math.max(layer.z, layer.z - zOffset) : layer.z - zOffset)
     let found: Layer | null = null
     for (let i = searchFrom; i < layers.length; i += 1) {
       const layer = layers[i]!
-      if (layer.z > startZ + Z_EPSILON) {
+      if (reachedZ(layer) > startZ + Z_EPSILON) {
         found = layer
         searchFrom = i + 1
         break
@@ -116,6 +120,8 @@ export interface TransformInput {
   readonly lines: readonly GcodeLine[]
   readonly motion: MotionAnalysis
   readonly config: TowerConfig
+  /** Printer Z offset included in the file's layer Z (ADR-0019). */
+  readonly zOffset?: number
   readonly markerStyle?: MarkerStyle
   readonly dialect?: TemperatureDialect
 }
@@ -124,8 +130,8 @@ export interface TransformInput {
  * Pure line-preserving transform (ADR-0002): every output line is an input line
  * byte-for-byte, an inserted tier command, a header line, or a neutralized line.
  */
-export const transformGcode = ({ lines, motion, config, markerStyle = 'inline', dialect = TemperatureDialect.MARLIN }: TransformInput): TransformResult => {
-  const tiers = planTiers(config, motion.layers)
+export const transformGcode = ({ lines, motion, config, zOffset = 0, markerStyle = 'inline', dialect = TemperatureDialect.MARLIN }: TransformInput): TransformResult => {
+  const tiers = planTiers(config, motion.layers, zOffset)
   const insertBefore = new Map<number, TierPlacement[]>()
   for (const placement of tiers) {
     if (placement.lineIndex === null) continue

@@ -1,0 +1,13 @@
+{
+  "config": {
+    "material": "PLA",
+    "startTemperature": 230,
+    "endTemperature": 220,
+    "step": 5,
+    "blockHeight": 6,
+    "baseHeight": 1,
+    "waitForTemperature": false
+  },
+  "expect": {},
+  "notes": "Synthetic fixture written by scripts/slice-fixtures.ts: printer z_offset = 0.05, so every object layer and marker is 0.05 mm higher while the stock MK3S intro line stays at Z 0.2. Tiers 1 and 2 start on the layers at Z 7.25 and 13.25 (7.2 and 13.2 in the model), not on the ones topped at the boundary, and the 19 mm height raises no warning (RPT-019, ADR-0019)."
+}
