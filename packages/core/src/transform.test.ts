@@ -103,23 +103,26 @@ describe('transform', () => {
     expect(head[3]).toContain('3 tier commands inserted, 0 temperature commands neutralized')
   })
 
-  it('waits with M109 S on Klipper, which reads only S (ADR-0012)', () => {
+  it('waits with M109 S on firmware that reads only S (ADR-0012, ADR-0020)', () => {
     const lines = parseGcode(towerGcode(19))
     const waiting = { ...config, waitForTemperature: true }
-    const inline = transformGcode({ lines, motion: analyzeMotion(lines), config: waiting, dialect: TemperatureDialect.KLIPPER })
+    const inline = transformGcode({ lines, motion: analyzeMotion(lines), config: waiting, dialect: TemperatureDialect.S_ONLY })
     expect(inline.changes.filter((c) => c.kind === 'insert').map((c) => c.text)).toEqual([
       `M109 S230 ${MARKER} tier 0`,
       `M109 S225 ${MARKER} tier 1`,
       `M109 S220 ${MARKER} tier 2`,
     ])
-    const line = transformGcode({ lines, motion: analyzeMotion(lines), config, markerStyle: 'line', dialect: TemperatureDialect.KLIPPER })
+    const line = transformGcode({ lines, motion: analyzeMotion(lines), config, markerStyle: 'line', dialect: TemperatureDialect.S_ONLY })
     expect(line.changes.filter((c) => c.kind === 'insert').map((c) => c.text)).toEqual([tierMarkerLine(0), 'M109 S230', tierMarkerLine(1), 'M104 S225', tierMarkerLine(2), 'M104 S220'])
     expect(inline.text).not.toMatch(/M109 R/)
   })
 
-  it('picks the dialect from gcode_flavor (ADR-0012)', () => {
-    expect(temperatureDialect('klipper')).toBe(TemperatureDialect.KLIPPER)
-    expect(temperatureDialect(' Klipper ')).toBe(TemperatureDialect.KLIPPER)
+  it('picks the dialect from gcode_flavor (ADR-0012, ADR-0020)', () => {
+    expect(temperatureDialect('klipper')).toBe(TemperatureDialect.S_ONLY)
+    expect(temperatureDialect(' Klipper ')).toBe(TemperatureDialect.S_ONLY)
+    expect(temperatureDialect('smoothie')).toBe(TemperatureDialect.S_ONLY)
+    expect(temperatureDialect('repetier')).toBe(TemperatureDialect.S_ONLY)
+    expect(temperatureDialect('marlin')).toBe(TemperatureDialect.MARLIN)
     expect(temperatureDialect('marlin2')).toBe(TemperatureDialect.MARLIN)
     expect(temperatureDialect(undefined)).toBe(TemperatureDialect.MARLIN)
   })
@@ -190,7 +193,7 @@ describe('line-preserving property (ADR-0002)', () => {
       for (const line of outputLines) {
         if (line.startsWith(`${MARKER} `) && !line.startsWith(NEUTRALIZED_PREFIX)) continue
         if (TIER_SUFFIX.test(line)) {
-          expect(line).toMatch(dialect === TemperatureDialect.KLIPPER ? /^(M109|M104) S\d+ / : /^(M109 R|M104 S)\d+ /)
+          expect(line).toMatch(dialect === TemperatureDialect.S_ONLY ? /^(M109|M104) S\d+ / : /^(M109 R|M104 S)\d+ /)
           continue
         }
         if (line.startsWith(NEUTRALIZED_PREFIX)) {
@@ -235,7 +238,7 @@ describe('line-preserving property over binary G-code (ADR-0007)', () => {
       let expectCommand = false
       for (const line of outputLines) {
         if (expectCommand) {
-          expect(line).toMatch(dialect === TemperatureDialect.KLIPPER ? /^(M109|M104) S\d+$/ : /^(M109 R|M104 S)\d+$/)
+          expect(line).toMatch(dialect === TemperatureDialect.S_ONLY ? /^(M109|M104) S\d+$/ : /^(M109 R|M104 S)\d+$/)
           expectCommand = false
           continue
         }
@@ -272,6 +275,26 @@ describe('dialect from the slicer config (ADR-0012)', () => {
     const withFlavor = (flavor: string) => utf8Encode(`${towerGcode(19)}\n; gcode_flavor = ${flavor}\n`)
     expect(tierZero(withFlavor('klipper'), 'tower.gcode')).toBe(`M109 S230 ${MARKER} tier 0`)
     expect(tierZero(withFlavor('marlin'), 'tower.gcode')).toBe(`M109 R230 ${MARKER} tier 0`)
+  })
+})
+
+describe.each(['smoothie', 'repetier'])('waiting tiers for gcode_flavor = %s (ADR-0020)', (flavor) => {
+  const text = `${towerGcode(19)}\n`
+  const tierCommands = (bytes: Uint8Array, fileName: string, waitForTemperature: boolean): readonly string[] => {
+    const file = loadGcodeFile({ fileName, bytes })
+    const { outputBytes } = processGcode({ file, config: { ...config, waitForTemperature } })
+    const output = loadGcodeFile({ fileName, bytes: outputBytes! }).text.split('\n')
+    return file.binary
+      ? output.filter((_line, i) => output[i - 1]?.startsWith(`${MARKER} tier `))
+      : output.filter((line) => / ; \[temptower\] tier \d+$/.test(line)).map((line) => line.split(' ;')[0]!)
+  }
+
+  it.each([
+    ['plain', utf8Encode(`${text}; gcode_flavor = ${flavor}\n`), 'tower.gcode'],
+    ['binary', binaryFile(text, { printer_model: 'CUSTOM', gcode_flavor: flavor }), 'tower.bgcode'],
+  ])('writes M109 S in %s output', (_format, bytes, fileName) => {
+    expect(tierCommands(bytes, fileName, false)).toEqual(['M109 S230', 'M104 S225', 'M104 S220'])
+    expect(tierCommands(bytes, fileName, true)).toEqual(['M109 S230', 'M109 S225', 'M109 S220'])
   })
 })
 

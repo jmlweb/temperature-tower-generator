@@ -17,3 +17,4 @@
 | LRN-013 | Check upload staleness before posting inspect to the FIFO G-code worker | web, bug, worker | active | 2026-12-20 |
 | LRN-014 | Web tests load fixtures with ?raw because node:fs fails typecheck | web, vitest, typecheck | active | 2026-12-23 |
 | LRN-015 | PrusaSlicer z_offset shifts object layers and markers but not the start G-code purge | gcode, prusaslicer, validation, fixtures | active | 2026-12-29 |
+| LRN-016 | Smoothieware M109 waits only while heating, Repetier waits both ways | firmware, smoothie, repetier, temperature | active | 2027-01-01 |

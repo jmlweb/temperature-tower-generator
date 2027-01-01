@@ -6,7 +6,7 @@
  * profile variant, and writes `<variant>.gcode` plus `<variant>.config.json`.
  * Synthetic fixtures: small hand-shaped files for checks a plain slice cannot
  * trigger (no extrusion, variable layer height, unreadable binary, multi-tool,
- * marker mismatch, unsupported G-code flavor, printer Z offset). The Core One variant is sliced as text with the stock
+ * marker mismatch, unsupported G-code flavor, Smoothie and Repetier flavors, printer Z offset). The Core One variant is sliced as text with the stock
  * binary-G-code profile and converted to `.bgcode` by `bgcode-from-text.ts`,
  * because the 3.0 CLI cannot export binary (LRN-002). Golden outputs and
  * report snapshots come from `pnpm fixture`.
@@ -310,6 +310,17 @@ const main = async (): Promise<void> => {
     undefined,
     'Synthetic fixture written by scripts/slice-fixtures.ts: gcode_flavor = reprapfirmware with the G10 temperature change PrusaSlicer writes at the second layer for that flavor. The transform reads only M104/M109, so the file is refused (RPT-018, ADR-0018).',
   )
+
+  for (const flavor of ['smoothie', 'repetier']) {
+    writeSynthetic(
+      `${flavor}-flavor`,
+      syntheticTower({ top: 19, flavor }),
+      {},
+      undefined,
+      `Synthetic fixture written by scripts/slice-fixtures.ts: gcode_flavor = ${flavor} with wait-for-temperature on, so every tier is a waiting M109 S, the only form that firmware reads (RPT-021, ADR-0020).`,
+      { ...FIXTURE_CONFIG, waitForTemperature: true },
+    )
+  }
 
   writeDerived('height-mismatch', 'zhop-on_rel-e_0.20.gcode', { ...FIXTURE_CONFIG, blockHeight: 10 }, { errors: ['height-mismatch'] }, 'Same sliced file as zhop-on_rel-e_0.20 with a config that expects a 31 mm tower.')
   writeDerived('temperature-above-printer-limit', 'zhop-on_rel-e_0.20.gcode', { ...FIXTURE_CONFIG, material: Material.CUSTOM, startTemperature: 300, endTemperature: 290 }, { warnings: ['temperature-above-printer-limit'] }, 'Same sliced file as zhop-on_rel-e_0.20 with a Custom tower above the 290 °C Prusa nozzle limit (ADR-0011).')

@@ -74,14 +74,17 @@ export const tierMarkerLine = (tier: number): string => `${MARKER} tier ${tier}`
 
 /**
  * How the firmware reads `M109`: Marlin and Prusa need `R` to wait while cooling
- * (ADR-0010); Klipper reads only `S`, so `R` alone sets the target to 0 (ADR-0012).
+ * (ADR-0010). Some firmware reads only `S`: with `R` alone, Klipper sets the target
+ * to 0 (ADR-0012), and Smoothieware and Repetier skip the command (ADR-0020).
  */
-export const TemperatureDialect = { MARLIN: 'marlin', KLIPPER: 'klipper' } as const
+export const TemperatureDialect = { MARLIN: 'marlin', S_ONLY: 's-only' } as const
 export type TemperatureDialect = (typeof TemperatureDialect)[keyof typeof TemperatureDialect]
 
-/** PrusaSlicer's `gcode_flavor`; anything but `klipper` keeps the Marlin form (ADR-0012). Validation refuses unsupported flavors first (ADR-0018). */
+const S_ONLY_GCODE_FLAVORS: readonly string[] = ['klipper', 'smoothie', 'repetier']
+
+/** PrusaSlicer's `gcode_flavor`; any flavor not listed above keeps the Marlin form (ADR-0012, ADR-0020). Validation refuses unsupported flavors first (ADR-0018). */
 export const temperatureDialect = (gcodeFlavor: string | undefined): TemperatureDialect =>
-  gcodeFlavor?.trim().toLowerCase() === 'klipper' ? TemperatureDialect.KLIPPER : TemperatureDialect.MARLIN
+  S_ONLY_GCODE_FLAVORS.includes(gcodeFlavor?.trim().toLowerCase() ?? '') ? TemperatureDialect.S_ONLY : TemperatureDialect.MARLIN
 
 /** Tier 0 always waits, or layer 0 would print while the nozzle heats from the profile's temperature (ADR-0009). */
 const isWaitingTier = (config: TowerConfig, tier: number): boolean => tier === 0 || config.waitForTemperature
@@ -93,8 +96,8 @@ export const tierCommand = (
   dialect: TemperatureDialect = TemperatureDialect.MARLIN,
 ): string => {
   const temperature = tierTemperature(config, tier)
-  // Marlin: R waits for cooling as well as heating, S returns at once when hotter (ADR-0010). Klipper: only S is read (ADR-0012).
-  const waitLetter = dialect === TemperatureDialect.KLIPPER ? 'S' : 'R'
+  // Marlin: R waits for cooling as well as heating, S returns at once when hotter (ADR-0010).
+  const waitLetter = dialect === TemperatureDialect.S_ONLY ? 'S' : 'R'
   const command = isWaitingTier(config, tier) ? `M109 ${waitLetter}${temperature}` : `M104 S${temperature}`
   return markerStyle === 'inline' ? `${command} ${tierMarkerLine(tier)}` : command
 }

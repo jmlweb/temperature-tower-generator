@@ -1,0 +1,13 @@
+{
+  "config": {
+    "material": "PLA",
+    "startTemperature": 230,
+    "endTemperature": 220,
+    "step": 5,
+    "blockHeight": 6,
+    "baseHeight": 1,
+    "waitForTemperature": true
+  },
+  "expect": {},
+  "notes": "Synthetic fixture written by scripts/slice-fixtures.ts: gcode_flavor = smoothie with wait-for-temperature on, so every tier is a waiting M109 S, the only form that firmware reads (RPT-021, ADR-0020)."
+}

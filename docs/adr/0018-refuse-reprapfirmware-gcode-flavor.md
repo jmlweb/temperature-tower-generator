@@ -1,6 +1,6 @@
 # 0018. Refuse G-code sliced with the RepRapFirmware flavor
 
-**Status:** accepted; adds an error to the ADR-0004 list and narrows the ADR-0012 dialect rule
+**Status:** accepted; adds an error to the ADR-0004 list and narrows the ADR-0012 dialect rule; ADR-0020 changes the waiting command for the `smoothie` and `repetier` flavors
 
 ## Context
 ADR-0012 maps every `gcode_flavor` except `klipper` to the Marlin dialect, so a file with `gcode_flavor = reprapfirmware` was processed as Marlin and offered for download with no warning (RPT-018).
