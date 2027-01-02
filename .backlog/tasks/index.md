@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 3 |
+| Pending | 5 |
 | Active | 0 |
 | Blocked | 2 |
 | Complete | 23 |
@@ -21,6 +21,8 @@
 | TSK-007 | Public launch with counter and physical print gate | P3 | release, community | 2026-10-18 |
 | TSK-027 | Fix: A failed CSG engine download breaks STL generation until the page is reloaded | P4 |  | 2026-12-26 |
 | TSK-028 | Fix: Smoothie and Repetier G-code gets M109 R, which those firmwares ignore | P3 |  | 2026-12-29 |
+| TSK-029 | Fix: G-code from an unrecognised slicer skips the flavor checks, so Klipper files get M109 R | P3 |  | 2027-01-01 |
+| TSK-030 | Fix: A worker script that fails to load leaves the page busy forever | P4 |  | 2027-01-01 |
 
 ## Recently Completed
 
